@@ -15,7 +15,7 @@ async function search() {
   if (text.length < 5) { status.textContent = '케이스를 조금 더 자세히 입력해 주세요.'; return; }
   btn.disabled = true; status.textContent = '유사사례를 찾고 있습니다…'; results.innerHTML = '';
   try {
-    const res = await fetch('/api/search', {
+    const res = await fetch('/_search', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text }),
     });
