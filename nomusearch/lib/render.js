@@ -122,8 +122,11 @@ export function qaPage(row) {
   });
 }
 
+export const CASE_FIELDS = ['근로조건', '징계 및 인사조치', '남녀고용평등 및 모성보호', '노사관계', '산업안전'];
+
 export function casesPage(cases, { field = '', type = '' } = {}) {
-  const fields = [...new Set(cases.map(c => c.field))];
+  const present = new Set(cases.map(c => c.field));
+  const fields = CASE_FIELDS.filter(f => present.has(f));
   const filtered = cases.filter(c => (!field || c.field === field) && (!type || c.type === type));
   const groups = fields
     .map(f => [f, filtered.filter(c => c.field === f)])
