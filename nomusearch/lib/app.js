@@ -11,6 +11,9 @@ const staticFiles = {
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/feedback.js': ['feedback.js', 'text/javascript; charset=utf-8'],
+  '/logo.webp': ['logo.webp', 'image/webp'],
+  '/favicon.png': ['favicon.png', 'image/png'],
+  '/favicon.ico': ['favicon.png', 'image/png'],
 };
 
 function send(res, status, type, body, cache = 'public, max-age=3600') {
@@ -67,7 +70,8 @@ export default async function handler(req, res) {
   try {
     if (staticFiles[path]) {
       const [file, type] = staticFiles[path];
-      return send(res, 200, type, readFileSync(join(publicDir, file), 'utf8'), 'public, max-age=86400');
+      // 바이너리(로고·파비콘)도 깨지지 않게 Buffer 그대로 보낸다.
+      return send(res, 200, type, readFileSync(join(publicDir, file)), 'public, max-age=86400');
     }
     if (path === '/robots.txt') {
       return send(res, 200, 'text/plain; charset=utf-8',

@@ -34,6 +34,8 @@ export function layout({ title, description, path = '/', body, jsonLd }) {
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0e1e3a">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
@@ -42,7 +44,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </head>
 <body>
 <header class="site-header">
-  <a class="logo" href="/">${SITE.name}<span>nomusearch.kr</span></a>
+  <a class="logo" href="/"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text">${SITE.name}<span>nomusearch.kr</span></span></a>
   <nav>${[['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/core-qa', '주요 질의회시'], ['/feedback', '개선 요청']]
     .map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
 </header>
