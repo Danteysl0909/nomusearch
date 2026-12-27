@@ -43,7 +43,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 <body>
 <header class="site-header">
   <a class="logo" href="/">${SITE.name}<span>nomusearch.kr</span></a>
-  <nav><a href="/">유사사례 찾기</a><a href="/cases">핵심판례</a><a href="/core-qa">주요 질의회시</a><a href="/feedback">개선 요청</a></nav>
+  <nav><a href="/">유사사례 검색</a><a href="/cases">핵심판례</a><a href="/core-qa">주요 질의회시</a><a href="/feedback">개선 요청</a></nav>
 </header>
 <main>${body}</main>
 <footer>
@@ -59,7 +59,7 @@ export function homePage(examples, qaCount) {
   const exampleText = examples[0]?.text || '';
   const body = `
 <section class="hero">
-  <h1>노동법 유사사례 검색 <span class="live-badge">법제처 DB 실시간 연동</span></h1>
+  <h1>노무 유사사례 검색 <span class="live-badge">법제처 DB 실시간 연동</span></h1>
   <p class="hero-sub">근로자도, 사용자도 — 내 상황과 비슷한 판례·질의회시를 근거와 함께 확인하세요.</p>
   <p>사건 사실관계를 입력하면 쟁점을 추출해, 관련 <strong>판례</strong>와 <strong>고용노동부 질의회시 ${qaCount.toLocaleString()}건</strong>에서
   유사한 사례를 유사도 순으로 찾아 출처와 함께 보여줍니다.</p>
