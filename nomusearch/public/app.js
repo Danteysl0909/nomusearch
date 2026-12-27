@@ -32,7 +32,7 @@ async function search() {
         <p class="card-meta"><span class="kind">${esc(r.kind)}</span> 유사도 ${r.similarity} · ${esc(r.cite)} · ${esc(r.date)}</p>
         <h3><a href="${esc(r.href)}">${esc(r.title)}</a></h3>
         <p>${esc((r.summary || '').slice(0, 300))}${(r.summary || '').length > 300 ? '…' : ''}</p>
-        ${r.check ? `<p class="check"><strong>실무 체크:</strong> ${esc(r.check)}</p>` : ''}
+        ${r.check ? `<p class="check"><strong>확인 포인트:</strong> ${esc(r.check)}</p>` : ''}
         <p><a href="${esc(r.href)}">상세 보기</a> · <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">원문 출처</a></p>
       </article>`).join('');
     if (data.live?.enabled) {
