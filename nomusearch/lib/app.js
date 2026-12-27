@@ -43,7 +43,7 @@ function validLastmod(d) {
 
 function sitemap() {
   const urls = [
-    { loc: '/', priority: '1.0' }, { loc: '/cases', priority: '0.8' }, { loc: '/qa', priority: '0.8' }, { loc: '/feedback', priority: '0.4' },
+    { loc: '/', priority: '1.0' }, { loc: '/cases', priority: '0.8' }, { loc: '/core-qa', priority: '0.8' }, { loc: '/qa', priority: '0.8' }, { loc: '/feedback', priority: '0.4' },
     ...coreCases.map(c => ({ loc: `/case/${c.id}`, lastmod: validLastmod(c.date), priority: '0.9' })),
     ...qaRows.map(r => ({ loc: `/qa/${r.id}`, lastmod: validLastmod(r.date), priority: '0.6' })),
   ];
@@ -76,10 +76,11 @@ export default async function handler(req, res) {
     if (path === '/sitemap.xml') return send(res, 200, 'application/xml; charset=utf-8', sitemap());
     if (path === '/') return html(res, homePage(EXAMPLES, QA_META.count));
 
-    if (path === '/cases') {
+    if (path === '/cases' || path === '/core-qa') {
       return html(res, casesPage(coreCases, {
         field: url.searchParams.get('field') || '',
-        type: url.searchParams.get('type') || '',
+        type: path === '/core-qa' || url.searchParams.get('type') === 'qa' ? 'qa' : 'case',
+        q: url.searchParams.get('q') || '',
       }));
     }
     if (path === '/qa') {

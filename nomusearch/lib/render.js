@@ -26,13 +26,17 @@ export function layout({ title, description, path = '/', body, jsonLd }) {
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0e1e3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body>
 <header class="site-header">
   <a class="logo" href="/">${SITE.name}<span>nomusearch.kr</span></a>
-  <nav><a href="/">유사 판례·행정규칙·법령해석 검색</a><a href="/cases">핵심 판례</a><a href="/qa">질의회시</a><a href="/feedback">개선 요청</a></nav>
+  <nav><a href="/">유사 판례·행정규칙·법령해석 검색</a><a href="/cases">핵심판례</a><a href="/core-qa">주요 질의회시</a><a href="/feedback">개선 요청</a></nav>
 </header>
 <main>${body}</main>
 <footer>
@@ -77,7 +81,7 @@ export function coreCasePage(c) {
   const kind = c.type === 'case' ? '판례' : '질의회시';
   const body = `
 <article class="detail">
-  <p class="crumb"><a href="/cases">핵심 판례·질의회시</a> › ${esc(c.field)}</p>
+  <p class="crumb"><a href="${c.type === 'case' ? '/cases' : '/core-qa'}">${c.type === 'case' ? '핵심판례' : '주요 질의회시'}</a> › ${esc(c.field)}</p>
   <h1>${esc(c.title)}</h1>
   <p class="cite">${esc(c.cite)} · ${esc(c.date)}</p>
   <p class="tags">${c.issues.map(i => `<span class="tag">${esc(i)}</span>`).join('')}</p>
@@ -124,32 +128,55 @@ export function qaPage(row) {
 
 export const CASE_FIELDS = ['근로조건', '징계 및 인사조치', '남녀고용평등 및 모성보호', '노사관계', '산업안전'];
 
-export function casesPage(cases, { field = '', type = '' } = {}) {
-  const present = new Set(cases.map(c => c.field));
+export function casesPage(cases, { field = '', type = 'case', q = '' } = {}) {
+  const isCase = type !== 'qa';
+  const base = isCase ? '/cases' : '/core-qa';
+  const heading = isCase ? '핵심판례' : '주요 질의회시';
+  const scoped = cases.filter(c => c.type === (isCase ? 'case' : 'qa'));
+  const present = new Set(scoped.map(c => c.field));
   const fields = CASE_FIELDS.filter(f => present.has(f));
-  const filtered = cases.filter(c => (!field || c.field === field) && (!type || c.type === type));
+  const query = String(q || '').trim();
+  const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = c => {
+    if (!tokens.length) return true;
+    const hay = [c.title, c.cite, c.field, c.date, ...(c.issues || []), ...(c.keywords || []),
+      c.facts, c.holding, c.check].join(' ').toLowerCase();
+    return tokens.every(t => hay.includes(t));
+  };
+  const filtered = scoped.filter(c => (!field || c.field === field) && matches(c));
   const groups = fields
     .map(f => [f, filtered.filter(c => c.field === f)])
     .filter(([, items]) => items.length);
   const chip = (label, href, active) =>
     `<a class="chip${active ? ' chip-active' : ''}" href="${esc(href)}">${esc(label)}</a>`;
+  const qs = extra => {
+    const params = new URLSearchParams(extra);
+    if (query) params.set('q', query);
+    const str = params.toString();
+    return base + (str ? `?${str}` : '');
+  };
   const body = `<section class="detail">
-  <h1>핵심 판례·질의회시 (${filtered.length}건)</h1>
-  <p class="update-note">핵심 판례는 6개월 단위로 업데이트됩니다.</p>
-  <p class="filter-row">${chip('전체', '/cases', !field && !type)}
-    ${chip('판례만', '/cases?type=case', type === 'case')}
-    ${chip('질의회시만', '/cases?type=qa', type === 'qa')}</p>
-  <p class="filter-row">${fields.map(f =>
-    chip(f, `/cases?field=${encodeURIComponent(f)}${type ? `&type=${type}` : ''}`, field === f)).join('')}</p>
+  <h1>${heading} (${filtered.length}건)</h1>
+  ${isCase ? '<p class="update-note">핵심 판례는 6개월 단위로 업데이트됩니다.</p>' : ''}
+  <form class="list-search" method="get" action="${base}" role="search">
+    ${field ? `<input type="hidden" name="field" value="${esc(field)}">` : ''}
+    <input type="search" name="q" value="${esc(query)}" placeholder="제목·사건번호·키워드로 검색" aria-label="${heading} 키워드 검색">
+    <button type="submit">검색</button>
+    ${query ? `<a class="chip" href="${esc(base + (field ? `?field=${encodeURIComponent(field)}` : ''))}">검색 초기화</a>` : ''}
+  </form>
+  <p class="filter-row">${chip('전체', qs({}), !field)}
+    ${fields.map(f => chip(f, qs({ field: f }), field === f)).join('')}</p>
   ${groups.map(([f, items]) => `<h2>${esc(f)} (${items.length}건)</h2>
   <ul class="index-list">${items.map(c =>
     `<li><span class="kind">${c.type === 'case' ? '판례' : '질의회시'}</span> <a href="/case/${c.id}">${esc(c.title)}</a> <span>${esc(c.cite)}</span></li>`).join('')}</ul>`).join('')}
-  ${filtered.length ? '' : '<p>해당하는 핵심 사례가 없습니다.</p>'}
+  ${filtered.length ? '' : '<p>검색 결과가 없습니다. 다른 키워드로 검색해 보세요.</p>'}
   </section>`;
   return layout({
-    title: `핵심 노동법 판례·질의회시 목록${field ? ` — ${field}` : ''} — ${SITE.name}`,
-    description: '통상임금, 해고, 임금체불, 직장 내 괴롭힘 등 근로자와 사용자 모두에게 필요한 핵심 노동법 판례와 질의회시 목록.',
-    path: '/cases', body,
+    title: `${heading} 목록${field ? ` — ${field}` : ''} — ${SITE.name}`,
+    description: isCase
+      ? '통상임금, 해고, 임금체불, 직장 내 괴롭힘 등 근로자와 사용자 모두에게 필요한 핵심 노동법 판례 목록.'
+      : '근로자와 사용자 모두에게 필요한 고용노동부 주요 질의회시 목록.',
+    path: base, body,
   });
 }
 
