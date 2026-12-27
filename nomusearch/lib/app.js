@@ -29,11 +29,22 @@ function readBody(req) {
   });
 }
 
+// Google은 1970년 이전 lastmod를 "Invalid date"로 거부한다(1962~1969년 질의회시 10건).
+// 형식이 깨졌거나 범위 밖인 날짜는 lastmod를 생략한다.
+function validLastmod(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+  if (!m) return undefined;
+  const [y, mo, da] = m.slice(1).map(Number);
+  const dt = new Date(Date.UTC(y, mo - 1, da));
+  const real = dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === da;
+  return real && y >= 1970 && dt.getTime() <= Date.now() ? d : undefined;
+}
+
 function sitemap() {
   const urls = [
     { loc: '/', priority: '1.0' }, { loc: '/cases', priority: '0.8' }, { loc: '/qa', priority: '0.8' },
-    ...coreCases.map(c => ({ loc: `/case/${c.id}`, lastmod: c.date, priority: '0.9' })),
-    ...qaRows.map(r => ({ loc: `/qa/${r.id}`, lastmod: r.date, priority: '0.6' })),
+    ...coreCases.map(c => ({ loc: `/case/${c.id}`, lastmod: validLastmod(c.date), priority: '0.9' })),
+    ...qaRows.map(r => ({ loc: `/qa/${r.id}`, lastmod: validLastmod(r.date), priority: '0.6' })),
   ];
   const body = urls.map(u =>
     `  <url><loc>${SITE.domain}${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.priority}</priority></url>`
