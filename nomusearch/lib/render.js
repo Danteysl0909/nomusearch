@@ -58,17 +58,22 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </html>`;
 }
 
+// 상단 메뉴 4개 페이지 공통 타이틀 밴드: 같은 위치·크기·설명 스타일
+const pageHead = (titleHtml, descHtml) => `
+<section class="page-head">
+  <h1>${titleHtml}</h1>
+  <div class="page-desc">${descHtml}</div>
+</section>`;
+
 export function homePage(examples, counts) {
   const { qa: qaCount, coreCase: coreCaseCount, coreQa: coreQaCount } = counts;
   const exampleText = examples[0]?.text || '';
-  const body = `
-<section class="hero">
-  <h1>노무 유사사례 검색 <span class="live-badge">법제처 DB 실시간 연동</span></h1>
-  <p class="hero-sub">근로자도, 사용자도 — 내 상황과 비슷한 판례·질의회시를 근거와 함께 확인하세요.</p>
+  const body = `${pageHead(
+    '노무 유사사례 검색 <span class="live-badge">법제처 DB 실시간 연동</span>',
+    `<p class="page-lead">근로자도, 사용자도 — 내 상황과 비슷한 판례·질의회시를 근거와 함께 확인하세요.</p>
   <p>사건 사실관계를 입력하면 쟁점을 추출해, <strong>핵심 판례 ${coreCaseCount.toLocaleString()}건</strong>·<strong>주요 질의회시 ${coreQaCount.toLocaleString()}건</strong>과
-  <strong>고용노동부 질의회시 ${qaCount.toLocaleString()}건</strong>에서 유사한 사례를 유사도 순으로 찾아 출처와 함께 보여줍니다.</p>
-</section>
-<section class="search-box">
+  <strong>고용노동부 질의회시 ${qaCount.toLocaleString()}건</strong>에서 유사한 사례를 유사도 순으로 찾아 출처와 함께 보여줍니다.</p>`)}
+<section class="panel search-box">
   <label for="case-input">케이스 입력 <span class="input-hint">아래 예시처럼 상황을 구체적으로 적어 주세요. 예시는 클릭하면 지워집니다.</span></label>
   <textarea id="case-input" rows="5" class="is-example" data-example-text="${esc(exampleText)}" placeholder="예: ${esc(exampleText)}">${esc(exampleText)}</textarea>
   <div class="examples">${examples.map((e, i) =>
@@ -169,9 +174,11 @@ export function casesPage(cases, { field = '', type = 'case', q = '' } = {}) {
   const filterNav = `<nav class="filter-row" aria-label="${heading} 분류">${[filterLink('전체', qs({}), !field),
     ...fields.map(f => filterLink(f, qs({ field: f }), field === f))]
     .join('<span class="filter-sep" aria-hidden="true">|</span>')}</nav>`;
-  const body = `<section class="detail">
-  <h1>${heading} (${filtered.length.toLocaleString()}건)</h1>
-  ${isCase ? '<p class="update-note">핵심판례는 6개월 단위로 업데이트 합니다.</p>' : ''}
+  const desc = isCase
+    ? '<p class="page-lead">근로자와 사용자 모두에게 필요한 핵심 노동법 판례 목록입니다.</p><p>핵심판례는 6개월 단위로 업데이트 합니다.</p>'
+    : '<p class="page-lead">근로자와 사용자 모두에게 필요한 고용노동부 주요 질의회시 목록입니다.</p><p>제목·문서번호·키워드로 검색하고, 분류별로 나눠 볼 수 있습니다.</p>';
+  const body = `${pageHead(`${heading} (${filtered.length.toLocaleString()}건)`, desc)}
+  <section class="panel detail">
   <form class="list-search" method="get" action="${base}" role="search">
     ${field ? `<input type="hidden" name="field" value="${esc(field)}">` : ''}
     <input type="search" name="q" value="${esc(query)}" placeholder="제목·사건번호·키워드로 검색" aria-label="${heading} 키워드 검색">
@@ -196,10 +203,10 @@ export function casesPage(cases, { field = '', type = 'case', q = '' } = {}) {
 export const FEEDBACK_CATEGORIES = ['검색 결과', '판례·질의회시 내용', '기능 제안', '오류 신고', '기타'];
 
 export function feedbackPage() {
-  const body = `<section class="detail">
-  <h1>개선 요청</h1>
-  <p>노무서치를 더 좋게 만들 의견을 보내 주세요. 이름·연락처 등 개인정보는 받지 않습니다.
-  구체적인 사건 상담은 받지 않으니, 개인을 특정할 수 있는 내용은 적지 말아 주세요.</p>
+  const body = `${pageHead('개선 요청',
+    `<p class="page-lead">노무서치를 더 좋게 만들 의견을 보내 주세요.</p>
+  <p>이름·연락처 등 개인정보는 받지 않습니다. 구체적인 사건 상담은 받지 않으니, 개인을 특정할 수 있는 내용은 적지 말아 주세요.</p>`)}
+  <section class="panel detail">
   <form id="feedback-form" class="feedback-form">
     <label>카테고리
       <select id="fb-category">${FEEDBACK_CATEGORIES.map(c => `<option>${esc(c)}</option>`).join('')}</select>
