@@ -50,14 +50,14 @@ export async function searchLive(keywords) {
     precedents: {
       ok: prec.ok, total: prec.total,
       items: prec.items.map(p => ({
-        title: p['사건명'] || '', cite: `${p['법원명'] || ''} ${p['선고일자'] || ''} ${p['사건번호'] || ''}`.trim(),
+        kind: '판례', title: p['사건명'] || '', cite: `${p['법원명'] || ''} ${p['선고일자'] || ''} ${p['사건번호'] || ''}`.trim(),
         date: p['선고일자'] || '', url: publicLink('판례', p['사건명']),
       })),
     },
     interpretations: {
       ok: moel.ok, total: moel.total,
       items: moel.items.map(m => ({
-        title: m['안건명'] || '', cite: m['안건번호'] || '', date: m['해석일자'] || '',
+        kind: '법령해석', title: m['안건명'] || '', cite: m['안건번호'] || '', date: m['해석일자'] || '',
         url: publicLink('법령해석', m['안건명']),
       })),
     },

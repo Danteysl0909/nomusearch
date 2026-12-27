@@ -87,7 +87,7 @@ export default async function handler(req, res) {
       const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
       const per = 100;
       const slice = qaRows.slice((page - 1) * per, page * per);
-      const items = slice.map(r => ({ href: `/qa/${r.id}`, label: r.title, meta: `${r.docNo} · ${r.date}` }));
+      const items = slice.map(r => ({ kind: '질의회시', href: `/qa/${r.id}`, label: r.title, meta: `${r.docNo} · ${r.date}` }));
       if (page * per < qaRows.length) items.push({ href: `/qa?page=${page + 1}`, label: '다음 페이지 →', meta: '' });
       return html(res, listPage({
         title: `고용노동부 질의회시 목록 (${page}페이지) — ${SITE.name}`,

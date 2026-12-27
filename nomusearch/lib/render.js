@@ -9,6 +9,13 @@ export const SITE = {
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// 자료 유형별 배지 색상: 판례 네이비/골드, 질의회시 연파랑, 행정규칙 연초록, 법령해석 연보라
+export const kindClass = kind => ({
+  '판례': 'kind-case', '질의회시': 'kind-qa',
+  '행정규칙': 'kind-rule', '법령해석': 'kind-interp',
+}[kind] || 'kind-case');
+export const kindBadge = kind => `<span class="kind ${kindClass(kind)}">${esc(kind)}</span>`;
+
 export function layout({ title, description, path = '/', body, jsonLd }) {
   const url = SITE.domain + path;
   return `<!DOCTYPE html>
@@ -83,7 +90,7 @@ export function coreCasePage(c) {
 <article class="detail">
   <p class="crumb"><a href="${c.type === 'case' ? '/cases' : '/core-qa'}">${c.type === 'case' ? '핵심판례' : '주요 질의회시'}</a> › ${esc(c.field)}</p>
   <h1>${esc(c.title)}</h1>
-  <p class="cite">${esc(c.cite)} · ${esc(c.date)}</p>
+  <p class="cite">${kindBadge(kind)} ${esc(c.cite)} · ${esc(c.date)}</p>
   <p class="tags">${c.issues.map(i => `<span class="tag">${esc(i)}</span>`).join('')}</p>
   <h2>사실관계</h2><p>${esc(c.facts)}</p>
   <h2>판단 요지</h2><p>${esc(c.holding)}</p>
@@ -108,7 +115,7 @@ export function qaPage(row) {
 <article class="detail">
   <p class="crumb"><a href="/qa">고용노동부 질의회시</a></p>
   <h1>${esc(row.title)}</h1>
-  <p class="cite">고용노동부 질의회시 ${esc(row.docNo)} · ${esc(row.date)}</p>
+  <p class="cite">${kindBadge('질의회시')} 고용노동부 질의회시 ${esc(row.docNo)} · ${esc(row.date)}</p>
   <h2>질의 요지</h2><p>${esc(row.question)}</p>
   <h2>회시 요지</h2><p>${esc(row.answer)}</p>
   <p><a href="https://labor.moel.go.kr/cmmt/iqrs_list.do" rel="noopener" target="_blank">노동포털 질의회시 원문 검색</a></p>
@@ -169,7 +176,7 @@ export function casesPage(cases, { field = '', type = 'case', q = '' } = {}) {
     .join('<span class="filter-sep" aria-hidden="true">|</span>')}</nav>
   ${groups.map(([f, items]) => `<h2>${esc(f)} (${items.length}건)</h2>
   <ul class="index-list">${items.map(c =>
-    `<li><span class="kind">${c.type === 'case' ? '판례' : '질의회시'}</span> <a href="/case/${c.id}">${esc(c.title)}</a> <span>${esc(c.cite)}</span></li>`).join('')}</ul>`).join('')}
+    `<li>${kindBadge(c.type === 'case' ? '판례' : '질의회시')} <a href="/case/${c.id}">${esc(c.title)}</a> <span>${esc(c.cite)}</span></li>`).join('')}</ul>`).join('')}
   ${filtered.length ? '' : '<p>검색 결과가 없습니다. 다른 키워드로 검색해 보세요.</p>'}
   </section>`;
   return layout({
@@ -211,6 +218,6 @@ export function feedbackPage() {
 export function listPage({ title, description, path, heading, items }) {
   const body = `<section class="detail"><h1>${esc(heading)}</h1>
   <ul class="index-list">${items.map(it =>
-    `<li><a href="${esc(it.href)}">${esc(it.label)}</a> <span>${esc(it.meta || '')}</span></li>`).join('')}</ul></section>`;
+    `<li>${it.kind ? kindBadge(it.kind) + ' ' : ''}<a href="${esc(it.href)}">${esc(it.label)}</a> <span>${esc(it.meta || '')}</span></li>`).join('')}</ul></section>`;
   return layout({ title, description, path, body });
 }
