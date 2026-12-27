@@ -58,10 +58,7 @@ async function search() {
     if (!res.ok) throw new Error(data.error || '검색 실패');
     status.textContent = '';
     let out = '';
-    if (data.issues.length) {
-      out += `<h2>검색결과</h2><p class="tags">${data.issues.map(i => `<span class="tag">${esc(i)}</span>`).join('')}</p>`;
-    }
-    out += `<h2>유사 사례 ${data.results.length}건</h2>`;
+    out += `<h2>검색결과 ${data.results.length}건</h2>`;
     out += data.results.map(r => `
       <article class="card">
         <p class="card-meta">${kindBadge(r.kind)} ${simBadge(r.similarity)}</p>
