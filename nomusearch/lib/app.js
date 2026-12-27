@@ -4,7 +4,8 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { searchLocal, getCoreCase, getQaRow, coreCases, qaRows, EXAMPLES, CORE_COUNTS } from './search.js';
 import { searchLive, liveEnabled } from './lawapi.js';
-import { SITE, homePage, coreCasePage, qaPage, listPage, casesPage, feedbackPage, notFoundPage, FEEDBACK_CATEGORIES, esc } from './render.js';
+import { SITE, homePage, coreCasePage, qaPage, listPage, casesPage, feedbackPage, topicPage, topicsIndexPage, notFoundPage, FEEDBACK_CATEGORIES, esc } from './render.js';
+import { TOPICS, getTopic, topicCoreItems, topicQaItems } from './topics.js';
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const staticFiles = {
@@ -47,6 +48,8 @@ function validLastmod(d) {
 function sitemap() {
   const urls = [
     { loc: '/', priority: '1.0' }, { loc: '/cases', priority: '0.8' }, { loc: '/core-qa', priority: '0.8' }, { loc: '/qa', priority: '0.8' }, { loc: '/feedback', priority: '0.4' },
+    { loc: '/topics', priority: '0.9' },
+    ...TOPICS.map(t => ({ loc: `/topic/${t.slug}`, priority: '0.9' })),
     ...coreCases.map(c => ({ loc: `/case/${c.id}`, lastmod: validLastmod(c.date), priority: '0.9' })),
     ...qaRows.map(r => ({ loc: `/qa/${r.id}`, lastmod: validLastmod(r.date), priority: '0.6' })),
   ];
@@ -75,7 +78,8 @@ export default async function handler(req, res) {
     }
     if (path === '/robots.txt') {
       return send(res, 200, 'text/plain; charset=utf-8',
-        `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE.domain}/sitemap.xml\n`);
+        // 네이버 검색 로봇(Yeti)과 구글 등 모든 검색 로봇 허용.
+        `User-agent: Yeti\nAllow: /\nDisallow: /api/\n\nUser-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE.domain}/sitemap.xml\n`);
     }
     if (path === '/sitemap.xml') return send(res, 200, 'application/xml; charset=utf-8', sitemap());
     if (path === '/') return html(res, homePage(EXAMPLES, {
@@ -96,9 +100,20 @@ export default async function handler(req, res) {
       const items = slice.map(r => ({ kind: '질의회시', href: `/qa/${r.id}`, label: r.title, meta: `${r.docNo} · ${r.date}` }));
       if (page * per < qaRows.length) items.push({ href: `/qa?page=${page + 1}`, label: '다음 페이지 →', meta: '' });
       return html(res, listPage({
-        title: `고용노동부 질의회시 목록 (${page}페이지) — ${SITE.name}`,
-        description: `고용노동부 노동포털 질의회시 ${qaRows.length.toLocaleString()}건 목록. 근로기준법, 임금, 근로시간, 해고 등 노동법 행정해석.`,
+        title: `고용노동부 질의회시 검색·목록 (${page}페이지) | ${SITE.name}`,
+        description: `고용노동부 노동포털 질의회시 ${qaRows.length.toLocaleString()}건 목록. 근로기준법, 임금체불, 근로시간, 해고, 연차수당 등 노동법 행정해석·질의회시를 찾아보세요.`,
         path: '/qa', heading: `고용노동부 질의회시 (${qaRows.length.toLocaleString()}건)`, items,
+      }));
+    }
+    if (path === '/topics') return html(res, topicsIndexPage());
+    const topicMatch = path.match(/^\/topic\/([a-z0-9-]+)$/);
+    if (topicMatch) {
+      const topic = getTopic(topicMatch[1]);
+      if (!topic) return html(res, notFoundPage(), 404);
+      return html(res, topicPage(topic, {
+        cases: topicCoreItems(topic, 'case'),
+        coreQa: topicCoreItems(topic, 'qa'),
+        qaItems: topicQaItems(topic),
       }));
     }
     const caseMatch = path.match(/^\/case\/(core-\d+)$/);

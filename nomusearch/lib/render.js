@@ -1,9 +1,12 @@
 // 서버 렌더링 HTML (SEO 메타 포함)
+import { TOPICS } from './topics.js';
+
 export const SITE = {
   name: '노무서치',
   domain: 'https://nomusearch.kr',
-  title: '노무서치 — 근로자와 사용자 모두를 위한 노동법 유사 판례·질의회시 검색',
-  description: '해고·임금체불·연차수당·직장 내 괴롭힘 등 내 상황을 입력하면 관련 노동법 판례와 고용노동부 질의회시·법령해석을 유사도 순으로 찾아 출처와 함께 제공합니다. 근로자와 사용자 모두를 위한 노무 정보 검색 도구.',
+  title: '노무서치 — 노동법 판례 찾기·질의회시 검색 | 근로자와 사용자 모두를 위한 유사사례 검색',
+  description: '노동법 판례 찾기와 질의회시 검색을 한곳에서. 해고·임금체불·연차수당·직장 내 괴롭힘 등 내 상황을 입력하면 관련 판례와 고용노동부 질의회시·법령해석을 유사도 순으로 찾아 출처와 함께 제공합니다.',
+  keywords: '판례 찾기, 노동법 판례 검색, 질의회시 검색, 노무 판례, 유사사례 검색, 통상임금 판례, 해고 판례, 부당해고, 연차수당, 임금체불',
 };
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
@@ -16,7 +19,7 @@ export const kindClass = kind => ({
 }[kind] || 'kind-case');
 export const kindBadge = kind => `<span class="kind ${kindClass(kind)}">${esc(kind)}</span>`;
 
-export function layout({ title, description, path = '/', body, jsonLd }) {
+export function layout({ title, description, keywords, path = '/', body, jsonLd }) {
   const url = SITE.domain + path;
   return `<!DOCTYPE html>
 <html lang="ko">
@@ -25,6 +28,9 @@ export function layout({ title, description, path = '/', body, jsonLd }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+<meta name="keywords" content="${esc(keywords || SITE.keywords)}">
+<meta name="robots" content="index,follow">
+${process.env.NAVER_SITE_VERIFICATION ? `<meta name="naver-site-verification" content="${esc(process.env.NAVER_SITE_VERIFICATION)}">` : ''}${process.env.GOOGLE_SITE_VERIFICATION ? `<meta name="google-site-verification" content="${esc(process.env.GOOGLE_SITE_VERIFICATION)}">` : ''}
 <link rel="canonical" href="${esc(url)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${SITE.name}">
@@ -32,6 +38,7 @@ export function layout({ title, description, path = '/', body, jsonLd }) {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="${SITE.domain}/logo.webp">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0e1e3a">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
@@ -50,6 +57,10 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </header>
 <main>${body}</main>
 <footer>
+  <nav class="footer-topics" aria-label="주요 키워드로 판례·질의회시 찾기">
+    <p class="footer-topics-title">주요 키워드로 판례·질의회시 찾기</p>
+    <p>${TOPICS.map(t => `<a href="/topic/${t.slug}">${esc(t.keyword)}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
+  </nav>
   <p class="disclaimer">본 서비스는 판례·질의회시 등 공개 자료를 검색해 제공하는 <strong>정보 도구</strong>이며, 법률 자문이 아닙니다.
   구체적인 사건 판단은 공인노무사·변호사 등 전문가와 상담하시기 바랍니다. 입력한 케이스는 저장되지 않습니다.</p>
   <p>자료 출처: 법제처 국가법령정보센터, 고용노동부 노동포털 질의회시(공공데이터포털)</p>
@@ -82,6 +93,12 @@ export function homePage(examples, counts) {
   <p id="status" role="status"></p>
 </section>
 <section id="results" aria-live="polite"></section>
+<section class="panel topic-panel">
+  <h2>주요 키워드로 판례 찾기</h2>
+  <p>자주 찾는 노동법 쟁점별로 핵심 판례와 고용노동부 질의회시를 모아 두었습니다.</p>
+  <div class="topic-links">${TOPICS.map(t =>
+    `<a class="chip" href="/topic/${t.slug}">${esc(t.keyword)}</a>`).join('')}</div>
+</section>
 <script>window.__EXAMPLES__=${JSON.stringify(examples.map(e => e.text))};</script>
 <script src="/app.js" defer></script>`;
   return layout({
@@ -108,8 +125,9 @@ export function coreCasePage(c) {
   <p><a href="/">← 내 케이스로 유사사례 검색하기</a></p>
 </article>`;
   return layout({
-    title: `${c.title} | ${c.cite} — ${SITE.name}`,
-    description: `${c.cite}. ${c.holding.slice(0, 140)}`,
+    title: `${c.title} | ${c.cite} ${kind} — ${SITE.name}`,
+    description: `${c.cite} ${kind} 요지. ${c.holding.slice(0, 130)}`,
+    keywords: `${c.issues.join(', ')}, ${kind} 찾기, 노동법 판례 검색, 질의회시 검색`,
     path: `/case/${c.id}`, body,
     jsonLd: {
       '@context': 'https://schema.org', '@type': 'Article', headline: c.title,
@@ -132,7 +150,8 @@ export function qaPage(row) {
 </article>`;
   return layout({
     title: `${row.title} | 고용노동부 질의회시 ${row.docNo} — ${SITE.name}`,
-    description: (row.answer || row.question || '').slice(0, 150),
+    description: `고용노동부 질의회시 ${row.docNo} 회시 요지. ${(row.answer || row.question || '').slice(0, 120)}`,
+    keywords: `${row.title}, 질의회시 검색, 고용노동부 질의회시, 노동법 판례 찾기`,
     path: `/qa/${row.id}`, body,
     jsonLd: {
       '@context': 'https://schema.org', '@type': 'Article', headline: row.title,
@@ -192,10 +211,15 @@ export function casesPage(cases, { field = '', type = 'case', q = '' } = {}) {
   ${filtered.length ? '' : '<p>검색 결과가 없습니다. 다른 키워드로 검색해 보세요.</p>'}
   </section>`;
   return layout({
-    title: `${heading} 목록${field ? ` — ${field}` : ''} — ${SITE.name}`,
+    title: isCase
+      ? `핵심 노동법 판례 목록·판례 찾기${field ? ` — ${field}` : ''} | ${SITE.name}`
+      : `고용노동부 주요 질의회시 목록·질의회시 검색${field ? ` — ${field}` : ''} | ${SITE.name}`,
     description: isCase
-      ? '통상임금, 해고, 임금체불, 직장 내 괴롭힘 등 근로자와 사용자 모두에게 필요한 핵심 노동법 판례 목록.'
-      : '근로자와 사용자 모두에게 필요한 고용노동부 주요 질의회시 목록.',
+      ? '통상임금 판례, 해고 판례, 임금체불, 직장 내 괴롭힘 등 근로자와 사용자 모두에게 필요한 핵심 노동법 판례를 분류·키워드로 찾을 수 있습니다.'
+      : '근로자와 사용자 모두에게 필요한 고용노동부 주요 질의회시를 분류·키워드로 검색할 수 있습니다. 연차수당, 퇴직금, 근로시간 등 주요 쟁점 포함.',
+    keywords: isCase
+      ? '노동법 판례 검색, 판례 찾기, 핵심판례, 통상임금 판례, 해고 판례'
+      : '질의회시 검색, 고용노동부 질의회시, 주요 질의회시, 노동법 행정해석',
     path: base, body,
   });
 }
@@ -232,6 +256,54 @@ export function listPage({ title, description, path, heading, items }) {
   <ul class="index-list">${items.map(it =>
     `<li>${it.kind ? kindBadge(it.kind) + ' ' : ''}<a href="${esc(it.href)}">${esc(it.label)}</a> <span>${esc(it.meta || '')}</span></li>`).join('')}</ul></section>`;
   return layout({ title, description, path, body });
+}
+
+const topicList = (items, kind) => `<ul class="index-list">${items.map(c =>
+  `<li>${kindBadge(kind)} <a href="/case/${c.id}">${esc(c.title)}</a> <span>${esc(c.cite)}</span></li>`).join('')}</ul>`;
+
+export function topicPage(topic, { cases, coreQa, qaItems }) {
+  const others = TOPICS.filter(t => t.slug !== topic.slug);
+  const heading = topic.keyword.endsWith('판례') ? `${topic.keyword}·질의회시` : `${topic.keyword} 판례·질의회시`;
+  const body = `${pageHead(esc(heading),
+    `<p class="page-lead">${esc(topic.keyword)} 관련 핵심 판례와 고용노동부 질의회시를 모았습니다.</p>
+  <p>${esc(topic.intro)}</p>`)}
+  <section class="panel detail">
+  ${cases.length ? `<h2>${esc(topic.keyword)} 핵심 판례</h2>${topicList(cases, '판례')}` : ''}
+  ${coreQa.length ? `<h2>${esc(topic.keyword)} 주요 질의회시</h2>${topicList(coreQa, '질의회시')}` : ''}
+  ${qaItems.length ? `<h2>고용노동부 질의회시에서 찾기</h2>
+  <ul class="index-list">${qaItems.map(r =>
+    `<li>${kindBadge('질의회시')} <a href="/qa/${r.id}">${esc(r.title)}</a> <span>${esc(r.docNo)} · ${esc(r.date)}</span></li>`).join('')}</ul>` : ''}
+  <p><a href="/">← 내 케이스로 유사사례 검색하기</a></p>
+  <h2>다른 키워드로 판례 찾기</h2>
+  <div class="topic-links">${others.map(t =>
+    `<a class="chip" href="/topic/${t.slug}">${esc(t.keyword)}</a>`).join('')}</div>
+  </section>`;
+  return layout({
+    title: topic.title, description: topic.description,
+    keywords: `${topic.keyword}, ${topic.keyword} 판례, ${topic.keyword} 질의회시, 판례 찾기, 노동법 판례 검색, 질의회시 검색`,
+    path: `/topic/${topic.slug}`, body,
+    jsonLd: {
+      '@context': 'https://schema.org', '@type': 'CollectionPage',
+      name: heading, description: topic.description,
+      url: `${SITE.domain}/topic/${topic.slug}`, inLanguage: 'ko-KR',
+      isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.domain },
+    },
+  });
+}
+
+export function topicsIndexPage() {
+  const body = `${pageHead('키워드로 판례·질의회시 찾기',
+    `<p class="page-lead">자주 찾는 노동법 쟁점별로 핵심 판례와 질의회시를 모아 두었습니다.</p>
+  <p>통상임금 판례부터 부당해고, 연차수당, 직장 내 괴롭힘까지, 키워드를 골라 관련 사례를 확인하세요.</p>`)}
+  <section class="panel detail">
+  <ul class="index-list">${TOPICS.map(t =>
+    `<li><a href="/topic/${t.slug}">${esc(t.keyword.endsWith('판례') ? `${t.keyword}·질의회시` : `${t.keyword} 판례·질의회시`)}</a> <span>${esc(t.description)}</span></li>`).join('')}</ul>
+  </section>`;
+  return layout({
+    title: `키워드로 노동법 판례 찾기·질의회시 검색 | ${SITE.name}`,
+    description: '통상임금 판례, 해고 판례, 부당해고, 연차수당, 임금체불, 직장 내 괴롭힘 등 주요 노동법 키워드별 핵심 판례와 고용노동부 질의회시 모음.',
+    path: '/topics', body,
+  });
 }
 
 export function notFoundPage() {
