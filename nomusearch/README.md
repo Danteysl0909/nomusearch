@@ -36,7 +36,7 @@ npm start
 
    (Vercel이 Domains 화면에서 다른 값을 안내하면 그 값을 우선합니다.)
    DNS 전파에는 수 분~수 시간이 걸릴 수 있고, HTTPS 인증서는 Vercel이 자동 발급합니다.
-6. 배포 확인: `https://nomusearch.kr/api/health` → `{"ok":true,"liveApi":true,...}` 이면 실시간 API까지 연결된 것입니다.
+6. 배포 확인: `https://nomusearch.kr/_health` → `{"ok":true,"liveApi":true,...}` 이면 실시간 API까지 연결된 것입니다.
 
 ## 구글 검색 노출
 
