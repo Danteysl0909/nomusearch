@@ -46,12 +46,12 @@ ${process.env.NAVER_SITE_VERIFICATION ? `<meta name="naver-site-verification" co
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles.css?v=20261228">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body>
 <header class="site-header">
-  <a class="logo" href="/"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name">${SITE.name}</span><span class="logo-domain">nomusearch.kr</span></span></a>
+  <a class="logo" href="/"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name">${SITE.name}</span><span class="logo-domain" style="font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1;color:#c5a253">nomusearch.kr</span></span></a>
   <nav>${[['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/core-qa', '주요 질의회시'], ['/feedback', '개선 요청']]
     .map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
 </header>
