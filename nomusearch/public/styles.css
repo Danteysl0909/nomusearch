@@ -53,7 +53,11 @@ textarea.is-example { color:var(--muted); }
 .card h3 a { color:var(--navy); text-decoration:none; }
 .card h3 a:hover { color:var(--gold-dark); text-decoration:underline; text-underline-offset:3px; }
 .card-meta { color:var(--muted); font-size:13px; margin:0; }
-.kind { display:inline-block; background:var(--navy); color:var(--gold); border-radius:3px; padding:2px 9px; font-size:12px; font-weight:700; letter-spacing:.04em; }
+.kind { display:inline-block; background:var(--navy); color:var(--gold); border:1px solid var(--navy); border-radius:3px; padding:2px 9px; font-size:12px; font-weight:700; letter-spacing:.04em; vertical-align:middle; }
+.kind-case { background:var(--navy); color:var(--gold); border-color:var(--navy); }
+.kind-qa { background:#dbeafe; color:#1e40af; border-color:#bfdbfe; }
+.kind-rule { background:#dcfce7; color:#166534; border-color:#bbf7d0; }
+.kind-interp { background:#ede9fe; color:#5b21b6; border-color:#ddd6fe; }
 .check { background:var(--gold-soft); border-left:3px solid var(--gold); border-radius:0 4px 4px 0; padding:12px 14px; font-size:14px; }
 .tags { margin:10px 0; }
 .tags .tag { display:inline-block; background:#eef0f5; color:var(--navy-2); border:1px solid #dde2ee; border-radius:999px; padding:3px 11px; margin:0 6px 6px 0; font-size:13px; }
@@ -76,7 +80,7 @@ textarea.is-example { color:var(--muted); }
 .index-list a { color:var(--ink); text-decoration:none; font-weight:500; }
 .index-list a:hover { color:var(--gold-dark); text-decoration:underline; text-underline-offset:3px; }
 .index-list span { color:var(--muted); font-size:13px; }
-.index-list .kind { color:var(--gold); font-size:11px; margin-right:6px; }
+.index-list .kind { font-size:11px; margin-right:6px; }
 
 /* Feedback */
 .feedback-form { display:grid; gap:16px; margin-top:18px; position:relative; }

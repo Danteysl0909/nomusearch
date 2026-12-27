@@ -31,6 +31,13 @@ input.addEventListener('input', () => input.classList.remove('is-example'));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// 자료 유형별 배지 색상: 판례 네이비/골드, 질의회시 연파랑, 행정규칙 연초록, 법령해석 연보라
+const kindClass = kind => ({
+  '판례': 'kind-case', '질의회시': 'kind-qa',
+  '행정규칙': 'kind-rule', '법령해석': 'kind-interp',
+}[kind] || 'kind-case');
+const kindBadge = kind => `<span class="kind ${kindClass(kind)}">${esc(kind)}</span>`;
+
 async function search() {
   const text = input.value.trim();
   if (text.length < 5) { status.textContent = '케이스를 조금 더 자세히 입력해 주세요.'; return; }
@@ -50,7 +57,7 @@ async function search() {
     out += `<h2>유사 사례 ${data.results.length}건</h2>`;
     out += data.results.map(r => `
       <article class="card">
-        <p class="card-meta"><span class="kind">${esc(r.kind)}</span> 유사도 ${r.similarity} · ${esc(r.cite)} · ${esc(r.date)}</p>
+        <p class="card-meta">${kindBadge(r.kind)} 유사도 ${r.similarity} · ${esc(r.cite)} · ${esc(r.date)}</p>
         <h3><a href="${esc(r.href)}">${esc(r.title)}</a></h3>
         <p>${esc((r.summary || '').slice(0, 300))}${(r.summary || '').length > 300 ? '…' : ''}</p>
         ${r.check ? `<p class="check"><strong>확인 포인트:</strong> ${esc(r.check)}</p>` : ''}
@@ -60,7 +67,7 @@ async function search() {
       const liveItems = [...(data.live.precedents.items || []), ...(data.live.interpretations.items || [])];
       if (liveItems.length) {
         out += `<h2>법제처 실시간 검색 결과</h2>` + liveItems.map(i => `
-          <article class="card"><p class="card-meta">${esc(i.cite)} · ${esc(i.date)}</p>
+          <article class="card"><p class="card-meta">${kindBadge(i.kind || '판례')} ${esc(i.cite)} · ${esc(i.date)}</p>
           <h3><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a></h3></article>`).join('');
       }
     }
