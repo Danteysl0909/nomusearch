@@ -118,3 +118,5 @@ footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--muted)
 .list-search button { background:var(--navy); color:#fff; border:1px solid var(--navy); border-radius:4px; padding:11px 22px; font:inherit; font-weight:700; cursor:pointer; box-shadow:inset 0 -3px 0 var(--gold); }
 .list-search button:hover { background:var(--navy-3); }
 .list-search .chip { text-decoration:none; }
+
+.card-top-info { color:var(--muted); font-size:13px; margin:4px 0 10px; }
