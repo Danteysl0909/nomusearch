@@ -38,6 +38,13 @@ const kindClass = kind => ({
 }[kind] || 'kind-case');
 const kindBadge = kind => `<span class="kind ${kindClass(kind)}">${esc(kind)}</span>`;
 
+// 유사도 원형 배지: 90 이상 빨강, 70~89 초록, 70 미만 회색
+const simBadge = score => {
+  const n = Number(score) || 0;
+  const cls = n >= 90 ? 'sim-high' : n >= 70 ? 'sim-mid' : 'sim-low';
+  return `<span class="sim-wrap">유사도 <span class="sim-circle ${cls}" aria-label="유사도 ${n}">${n}</span></span>`;
+};
+
 async function search() {
   const text = input.value.trim();
   if (text.length < 5) { status.textContent = '케이스를 조금 더 자세히 입력해 주세요.'; return; }
@@ -57,7 +64,7 @@ async function search() {
     out += `<h2>유사 사례 ${data.results.length}건</h2>`;
     out += data.results.map(r => `
       <article class="card">
-        <p class="card-meta">${kindBadge(r.kind)} 유사도 ${r.similarity} · ${esc(r.cite)} · ${esc(r.date)}</p>
+        <p class="card-meta">${kindBadge(r.kind)} ${simBadge(r.similarity)} · ${esc(r.cite)} · ${esc(r.date)}</p>
         <h3><a href="${esc(r.href)}">${esc(r.title)}</a></h3>
         <p>${esc((r.summary || '').slice(0, 300))}${(r.summary || '').length > 300 ? '…' : ''}</p>
         ${r.check ? `<p class="check"><strong>확인 포인트:</strong> ${esc(r.check)}</p>` : ''}
