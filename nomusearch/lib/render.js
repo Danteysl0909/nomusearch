@@ -162,6 +162,9 @@ export function casesPage(cases, { field = '', type = 'case', q = '' } = {}) {
     const str = params.toString();
     return base + (str ? `?${str}` : '');
   };
+  const filterNav = `<nav class="filter-row" aria-label="${heading} 분류">${[filterLink('전체', qs({}), !field),
+    ...fields.map(f => filterLink(f, qs({ field: f }), field === f))]
+    .join('<span class="filter-sep" aria-hidden="true">|</span>')}</nav>`;
   const body = `<section class="detail">
   <h1>${heading} (${filtered.length}건)</h1>
   ${isCase ? '<p class="update-note">핵심판례는 6개월 단위로 업데이트 합니다.</p>' : ''}
@@ -171,13 +174,12 @@ export function casesPage(cases, { field = '', type = 'case', q = '' } = {}) {
     <button type="submit">검색</button>
     ${query ? `<a class="chip" href="${esc(base + (field ? `?field=${encodeURIComponent(field)}` : ''))}">검색 초기화</a>` : ''}
   </form>
-  <nav class="filter-row" aria-label="${heading} 분류">${[filterLink('전체', qs({}), !field),
-    ...fields.map(f => filterLink(f, qs({ field: f }), field === f))]
-    .join('<span class="filter-sep" aria-hidden="true">|</span>')}</nav>
-  ${groups.map(([f, items]) => `<h2>${esc(f)} (${items.length}건)</h2>
+  ${groups.map(([f, items], i) => `${i === 0
+    ? `<div class="group-head"><h2>${esc(f)} (${items.length}건)</h2>${filterNav}</div>`
+    : `<h2>${esc(f)} (${items.length}건)</h2>`}
   <ul class="index-list">${items.map(c =>
     `<li>${kindBadge(c.type === 'case' ? '판례' : '질의회시')} <a href="/case/${c.id}">${esc(c.title)}</a> <span>${esc(c.cite)}</span></li>`).join('')}</ul>`).join('')}
-  ${filtered.length ? '' : '<p>검색 결과가 없습니다. 다른 키워드로 검색해 보세요.</p>'}
+  ${filtered.length ? '' : `${filterNav}<p>검색 결과가 없습니다. 다른 키워드로 검색해 보세요.</p>`}
   </section>`;
   return layout({
     title: `${heading} 목록${field ? ` — ${field}` : ''} — ${SITE.name}`,
