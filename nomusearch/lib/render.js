@@ -36,7 +36,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 <body>
 <header class="site-header">
   <a class="logo" href="/">${SITE.name}<span>nomusearch.kr</span></a>
-  <nav><a href="/">유사 판례·행정규칙·법령해석 검색</a><a href="/cases">핵심판례</a><a href="/core-qa">주요 질의회시</a><a href="/feedback">개선 요청</a></nav>
+  <nav><a href="/">유사사례 찾기</a><a href="/cases">핵심판례</a><a href="/core-qa">주요 질의회시</a><a href="/feedback">개선 요청</a></nav>
 </header>
 <main>${body}</main>
 <footer>
@@ -147,8 +147,8 @@ export function casesPage(cases, { field = '', type = 'case', q = '' } = {}) {
   const groups = fields
     .map(f => [f, filtered.filter(c => c.field === f)])
     .filter(([, items]) => items.length);
-  const chip = (label, href, active) =>
-    `<a class="chip${active ? ' chip-active' : ''}" href="${esc(href)}">${esc(label)}</a>`;
+  const filterLink = (label, href, active) =>
+    `<a class="filter-link${active ? ' filter-link-active' : ''}" href="${esc(href)}"${active ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
   const qs = extra => {
     const params = new URLSearchParams(extra);
     if (query) params.set('q', query);
@@ -157,15 +157,16 @@ export function casesPage(cases, { field = '', type = 'case', q = '' } = {}) {
   };
   const body = `<section class="detail">
   <h1>${heading} (${filtered.length}건)</h1>
-  ${isCase ? '<p class="update-note">핵심 판례는 6개월 단위로 업데이트됩니다.</p>' : ''}
+  ${isCase ? '<p class="update-note">핵심판례는 6개월 단위로 업데이트 합니다.</p>' : ''}
   <form class="list-search" method="get" action="${base}" role="search">
     ${field ? `<input type="hidden" name="field" value="${esc(field)}">` : ''}
     <input type="search" name="q" value="${esc(query)}" placeholder="제목·사건번호·키워드로 검색" aria-label="${heading} 키워드 검색">
     <button type="submit">검색</button>
     ${query ? `<a class="chip" href="${esc(base + (field ? `?field=${encodeURIComponent(field)}` : ''))}">검색 초기화</a>` : ''}
   </form>
-  <p class="filter-row">${chip('전체', qs({}), !field)}
-    ${fields.map(f => chip(f, qs({ field: f }), field === f)).join('')}</p>
+  <nav class="filter-row" aria-label="${heading} 분류">${[filterLink('전체', qs({}), !field),
+    ...fields.map(f => filterLink(f, qs({ field: f }), field === f))]
+    .join('<span class="filter-sep" aria-hidden="true">|</span>')}</nav>
   ${groups.map(([f, items]) => `<h2>${esc(f)} (${items.length}건)</h2>
   <ul class="index-list">${items.map(c =>
     `<li><span class="kind">${c.type === 'case' ? '판례' : '질의회시'}</span> <a href="/case/${c.id}">${esc(c.title)}</a> <span>${esc(c.cite)}</span></li>`).join('')}</ul>`).join('')}
