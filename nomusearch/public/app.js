@@ -42,7 +42,7 @@ const kindBadge = kind => `<span class="kind ${kindClass(kind)}">${esc(kind)}</s
 const simBadge = score => {
   const n = Number(score) || 0;
   const cls = n >= 90 ? 'sim-high' : n >= 70 ? 'sim-mid' : 'sim-low';
-  return `<span class="sim-wrap">유사도 <span class="sim-circle ${cls}" aria-label="유사도 ${n}">${n}</span></span>`;
+  return `<span class="sim-pill ${cls}" aria-label="유사도 ${n}">유사도 ${n}</span>`;
 };
 
 async function search() {
