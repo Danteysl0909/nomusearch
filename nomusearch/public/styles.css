@@ -100,3 +100,10 @@ footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--muted)
   .detail h1 { font-size:22px; }
   #search-btn, #fb-btn { width:100%; }
 }
+
+.list-search { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:16px 0 6px; }
+.list-search input[type="search"] { flex:1 1 260px; padding:11px 14px; border:1px solid #cfc8b4; border-radius:4px; font:inherit; font-size:15px; background:#fff; color:var(--navy); }
+.list-search input[type="search"]:focus { outline:2px solid var(--gold); outline-offset:1px; border-color:var(--gold); }
+.list-search button { background:var(--navy); color:#fff; border:1px solid var(--navy); border-radius:4px; padding:11px 22px; font:inherit; font-weight:700; cursor:pointer; box-shadow:inset 0 -3px 0 var(--gold); }
+.list-search button:hover { background:var(--navy-3); }
+.list-search .chip { text-decoration:none; }
