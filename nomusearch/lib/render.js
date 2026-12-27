@@ -46,7 +46,7 @@ ${process.env.NAVER_SITE_VERIFICATION ? `<meta name="naver-site-verification" co
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=20261228-serif">
+<link rel="stylesheet" href="/styles.css?v=20261228-core-label">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body>
@@ -100,7 +100,7 @@ export function homePage(examples, counts) {
     `<a class="chip" href="/topic/${t.slug}">${esc(t.keyword)}</a>`).join('')}</div>
 </section>
 <script>window.__EXAMPLES__=${JSON.stringify(examples.map(e => e.text))};</script>
-<script src="/app.js" defer></script>`;
+<script src="/app.js?v=20261228-core-label" defer></script>`;
   return layout({
     title: SITE.title, description: SITE.description, path: '/', body,
     jsonLd: {
@@ -120,7 +120,7 @@ export function coreCasePage(c) {
   <p class="tags">${c.issues.map(i => `<span class="tag">${esc(i)}</span>`).join('')}</p>
   <h2>사실관계</h2><p>${esc(c.facts)}</p>
   <h2>판단 요지</h2><p>${esc(c.holding)}</p>
-  <h2>확인 포인트</h2><p class="check">${esc(c.check)}</p>
+  <h2>체크포인트</h2><p class="check">${esc(c.check)}</p>
   <p><a href="${esc(c.url)}" rel="noopener" target="_blank">원문 출처 보기</a></p>
   <p><a href="/">← 내 케이스로 유사사례 검색하기</a></p>
 </article>`;

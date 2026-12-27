@@ -139,11 +139,12 @@ export default async function handler(req, res) {
       return json(res, {
         issues: local.issues,
         results: local.results.map(r => r.core ? {
-          kind: r.kind, similarity: r.similarity, title: r.item.title, cite: r.item.cite,
-          date: r.item.date, summary: r.item.holding, check: r.item.check,
+          kind: r.kind, classification: r.kind === '판례' ? '핵심판례' : '주요 질의회시',
+          similarity: r.similarity, title: r.item.title, cite: r.item.cite,
+          date: r.item.date, summary: r.item.holding,
           href: `/case/${r.item.id}`, sourceUrl: r.item.url,
         } : {
-          kind: r.kind, similarity: r.similarity, title: r.item.title, cite: r.item.docNo,
+          kind: r.kind, classification: null, similarity: r.similarity, title: r.item.title, cite: r.item.docNo,
           date: r.item.date, summary: r.item.answer, href: `/qa/${r.item.id}`,
           sourceUrl: 'https://labor.moel.go.kr/cmmt/iqrs_list.do',
         }),
