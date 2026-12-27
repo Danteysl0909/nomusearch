@@ -148,3 +148,13 @@ footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--muted)
   .card { padding:16px; }
   #search-btn, #fb-btn { width:100%; }
 }
+
+/* 키워드 랜딩(/topic/*) 내부 링크 — 기존 칩·패널 스타일과 통일 */
+.topic-links { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
+.topic-panel h2 { margin-top:0; }
+.footer-topics { margin-bottom:18px; }
+.footer-topics-title { font-weight:700; color:var(--navy); margin:0 0 6px; }
+.footer-topics p { margin:0; line-height:1.9; }
+.footer-topics a { color:var(--muted); text-decoration:none; }
+.footer-topics a:hover { color:var(--gold-dark); text-decoration:underline; }
+.footer-topics .filter-sep { color:var(--gold); margin:0 7px; font-size:var(--fs-meta); }
