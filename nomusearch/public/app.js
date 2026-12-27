@@ -4,8 +4,29 @@ const status = document.getElementById('status');
 const results = document.getElementById('results');
 
 document.querySelectorAll('[data-example]').forEach(chip => {
-  chip.addEventListener('click', () => { input.value = window.__EXAMPLES__[chip.dataset.example]; input.focus(); });
+  chip.addEventListener('click', () => {
+    input.value = window.__EXAMPLES__[chip.dataset.example];
+    input.classList.remove('is-example');
+    input.focus();
+  });
 });
+
+// 예시 문구가 미리 입력되어 있다. 처음 클릭/포커스하면 지워지고, 비운 채 벗어나면 예시가 돌아온다.
+// 예시를 그대로 둔 채 검색 버튼을 누르면 예시 케이스로 검색된다.
+const exampleText = input.dataset.exampleText || '';
+input.addEventListener('focus', () => {
+  if (input.classList.contains('is-example')) {
+    input.value = '';
+    input.classList.remove('is-example');
+  }
+});
+input.addEventListener('blur', () => {
+  if (!input.value.trim() && exampleText) {
+    input.value = exampleText;
+    input.classList.add('is-example');
+  }
+});
+input.addEventListener('input', () => input.classList.remove('is-example'));
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

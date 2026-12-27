@@ -8,6 +8,9 @@ nav a { margin-left:16px; color:var(--muted); text-decoration:none; font-size:14
 nav a:hover { color:var(--accent); }
 main { max-width:860px; margin:0 auto; padding:28px 20px 48px; }
 .hero h1 { font-size:32px; margin:8px 0; }
+.live-badge { display:inline-block; vertical-align:middle; font-size:12px; font-weight:700; color:var(--accent); background:#e8effe; border:1px solid #c7d7fb; border-radius:999px; padding:3px 10px; margin-left:6px; white-space:nowrap; }
+.input-hint { font-weight:400; font-size:13px; color:var(--muted); }
+textarea.is-example { color:var(--muted); }
 .hero p { color:var(--muted); }
 .search-box { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:20px; }
 .search-box label { font-weight:700; display:block; margin-bottom:8px; }
@@ -30,9 +33,17 @@ textarea { width:100%; padding:12px; border:1px solid var(--line); border-radius
 .detail h1 { font-size:26px; line-height:1.4; }
 .cite { color:var(--muted); }
 .crumb { color:var(--muted); font-size:14px; }
+.filter-row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.filter-row .chip { text-decoration:none; color:var(--ink); }
+.filter-row .chip-active { border-color:var(--accent); color:var(--accent); font-weight:700; background:#e8effe; }
 .index-list { padding-left:18px; }
 .index-list li { margin:8px 0; }
 .index-list span { color:var(--muted); font-size:13px; }
+.feedback-form { display:grid; gap:14px; margin-top:16px; position:relative; }
+.feedback-form label { font-weight:700; display:grid; gap:6px; }
+.feedback-form select { font:inherit; padding:10px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+#fb-btn { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:12px 22px; font-size:16px; font-weight:700; cursor:pointer; justify-self:start; }
+#fb-btn:disabled { opacity:.55; cursor:wait; }
 footer { max-width:860px; margin:0 auto; padding:0 20px 40px; color:var(--muted); font-size:13px; }
 .disclaimer { background:#fff3f3; border:1px solid #f3d2d2; border-radius:10px; padding:12px 14px; }
 a { color:var(--accent); }
