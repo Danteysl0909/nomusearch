@@ -32,7 +32,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 <body>
 <header class="site-header">
   <a class="logo" href="/">${SITE.name}<span>nomusearch.kr</span></a>
-  <nav><a href="/">유사사례 검색</a><a href="/cases">핵심 판례</a><a href="/qa">질의회시</a><a href="/feedback">개선 요청</a></nav>
+  <nav><a href="/">유사 판례·행정규칙·법령해석 검색</a><a href="/cases">핵심 판례</a><a href="/qa">질의회시</a><a href="/feedback">개선 요청</a></nav>
 </header>
 <main>${body}</main>
 <footer>
@@ -135,6 +135,7 @@ export function casesPage(cases, { field = '', type = '' } = {}) {
     `<a class="chip${active ? ' chip-active' : ''}" href="${esc(href)}">${esc(label)}</a>`;
   const body = `<section class="detail">
   <h1>핵심 판례·질의회시 (${filtered.length}건)</h1>
+  <p class="update-note">핵심 판례는 6개월 단위로 업데이트됩니다.</p>
   <p class="filter-row">${chip('전체', '/cases', !field && !type)}
     ${chip('판례만', '/cases?type=case', type === 'case')}
     ${chip('질의회시만', '/cases?type=qa', type === 'qa')}</p>
