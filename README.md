@@ -1,0 +1,57 @@
+# 노무서치 (nomusearch.kr)
+
+노동법 유사사례 검색 서비스. 케이스 사실관계를 입력하면 쟁점을 추출해
+핵심 판례 17건·핵심 질의회시 12건과 고용노동부 질의회시 9,426건에서
+유사 사례를 유사도 순으로 보여주고, 법제처 OPEN API로 판례·법령해석을 실시간 조회합니다.
+
+- 의존성 없는 Node.js (>=18) 단일 앱. 로컬 서버와 Vercel 서버리스가 같은 핸들러(`lib/app.js`)를 공유합니다.
+- 법제처 API 인증키(OC)는 환경변수 `LAW_API_OC`로만 주입되며 코드·클라이언트에 노출되지 않습니다.
+  키가 없어도 로컬 데이터 검색은 정상 동작합니다(실시간 조회만 비활성화).
+- SEO: 서버 렌더링 메타/OG/JSON-LD, `/robots.txt`, `/sitemap.xml`(판례·질의회시 전체 페이지 포함),
+  인덱싱 가능한 상세 페이지 `/case/core-N`, `/qa/N`.
+
+## 로컬 실행
+
+```bash
+cd nomusearch
+LAW_API_OC=<발급받은 OC> npm start   # http://localhost:3000
+# OC 없이도 실행 가능 (실시간 조회만 꺼짐)
+npm start
+```
+
+## 배포 (Vercel, 무료 플랜 가능)
+
+1. 이 폴더를 GitHub 저장소에 올립니다. (`.env`는 커밋하지 않음 — `.gitignore`에 포함됨)
+2. https://vercel.com 가입 → **Add New → Project** → 저장소 선택 → Framework Preset은 **Other** 그대로 **Deploy**.
+   별도 빌드 명령은 필요 없습니다(`vercel.json`이 모든 경로를 `api/index.js`로 연결).
+3. **환경변수 등록**: Vercel 프로젝트 → Settings → Environment Variables →
+   이름 `LAW_API_OC`, 값에 법제처 OPEN API 인증키(OC) 입력 → 저장 후 **Redeploy**.
+4. **도메인 연결**: Vercel 프로젝트 → Settings → Domains → `nomusearch.kr`과 `www.nomusearch.kr` 추가.
+5. **가비아 DNS 설정**: 가비아 → My가비아 → 도메인 → nomusearch.kr → DNS 관리 → DNS 설정에서 아래 레코드 추가:
+
+   | 타입 | 호스트 | 값 | TTL |
+   |---|---|---|---|
+   | A | @ | 76.76.21.21 | 3600 |
+   | CNAME | www | cname.vercel-dns.com | 3600 |
+
+   (Vercel이 Domains 화면에서 다른 값을 안내하면 그 값을 우선합니다.)
+   DNS 전파에는 수 분~수 시간이 걸릴 수 있고, HTTPS 인증서는 Vercel이 자동 발급합니다.
+6. 배포 확인: `https://nomusearch.kr/api/health` → `{"ok":true,"liveApi":true,...}` 이면 실시간 API까지 연결된 것입니다.
+
+## 구글 검색 노출
+
+1. https://search.google.com/search-console 가입 → 속성 추가 → **도메인** 유형에 `nomusearch.kr` 입력.
+2. 안내되는 TXT 레코드를 가비아 DNS에 추가해 소유권 인증.
+3. Search Console → Sitemaps → `sitemap.xml` 제출.
+4. 색인에는 보통 며칠~수 주가 걸립니다. 판례·질의회시 상세 페이지가 검색 유입의 핵심입니다.
+
+## 데이터
+
+- `data/qa-data.json` — 고용노동부 노동포털 질의회시 9,426건 (공공데이터포털 15167750, 기준일 2023-07-10). 갱신 방법은 `scripts/fetch-data.md`.
+- `data/core-cases.json` — 핵심 판례 17건 + 핵심 질의회시 12건 (사실관계·판단 요지·실무 체크포인트).
+- `data/issues.json` — 쟁점 사전 25개, 동의어, 예시 케이스.
+
+## 주의
+
+본 서비스는 공개 자료 검색을 제공하는 정보 도구이며 법률 자문이 아닙니다.
+법제처 API 이용 조건(출처 표시 등)과 공공데이터 이용허락을 준수하세요.

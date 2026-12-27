@@ -1,0 +1,52 @@
+const input = document.getElementById('case-input');
+const btn = document.getElementById('search-btn');
+const status = document.getElementById('status');
+const results = document.getElementById('results');
+
+document.querySelectorAll('[data-example]').forEach(chip => {
+  chip.addEventListener('click', () => { input.value = window.__EXAMPLES__[chip.dataset.example]; input.focus(); });
+});
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function search() {
+  const text = input.value.trim();
+  if (text.length < 5) { status.textContent = '케이스를 조금 더 자세히 입력해 주세요.'; return; }
+  btn.disabled = true; status.textContent = '유사사례를 찾고 있습니다…'; results.innerHTML = '';
+  try {
+    const res = await fetch('/api/search', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '검색 실패');
+    status.textContent = '';
+    let out = '';
+    if (data.issues.length) {
+      out += `<h2>추출된 쟁점</h2><p class="tags">${data.issues.map(i => `<span class="tag">${esc(i)}</span>`).join('')}</p>`;
+    }
+    out += `<h2>유사 사례 ${data.results.length}건</h2>`;
+    out += data.results.map(r => `
+      <article class="card">
+        <p class="card-meta"><span class="kind">${esc(r.kind)}</span> 유사도 ${r.similarity} · ${esc(r.cite)} · ${esc(r.date)}</p>
+        <h3><a href="${esc(r.href)}">${esc(r.title)}</a></h3>
+        <p>${esc((r.summary || '').slice(0, 300))}${(r.summary || '').length > 300 ? '…' : ''}</p>
+        ${r.check ? `<p class="check"><strong>실무 체크:</strong> ${esc(r.check)}</p>` : ''}
+        <p><a href="${esc(r.href)}">상세 보기</a> · <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">원문 출처</a></p>
+      </article>`).join('');
+    if (data.live?.enabled) {
+      const liveItems = [...(data.live.precedents.items || []), ...(data.live.interpretations.items || [])];
+      if (liveItems.length) {
+        out += `<h2>법제처 실시간 검색 결과</h2>` + liveItems.map(i => `
+          <article class="card"><p class="card-meta">${esc(i.cite)} · ${esc(i.date)}</p>
+          <h3><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a></h3></article>`).join('');
+      }
+    }
+    out += `<p class="disclaimer">${esc(data.disclaimer)}</p>`;
+    results.innerHTML = out;
+  } catch (err) {
+    status.textContent = '검색 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+  } finally { btn.disabled = false; }
+}
+btn.addEventListener('click', search);

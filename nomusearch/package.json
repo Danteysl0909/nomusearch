@@ -1,0 +1,9 @@
+{
+  "name": "nomusearch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "노무서치 — 노동법 유사 판례·질의회시 검색 (nomusearch.kr)",
+  "scripts": { "start": "node server.js", "dev": "node server.js" },
+  "engines": { "node": ">=18" }
+}

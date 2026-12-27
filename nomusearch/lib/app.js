@@ -1,0 +1,122 @@
+// 라우팅 핸들러 — 로컬 서버(server.js)와 Vercel 함수(api/index.js)가 공유한다.
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+import { searchLocal, getCoreCase, getQaRow, coreCases, qaRows, EXAMPLES, QA_META } from './search.js';
+import { searchLive, liveEnabled } from './lawapi.js';
+import { SITE, homePage, coreCasePage, qaPage, listPage, esc } from './render.js';
+
+const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
+const staticFiles = {
+  '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
+  '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+};
+
+function send(res, status, type, body, cache = 'public, max-age=3600') {
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': cache });
+  res.end(body);
+}
+const html = (res, body, status = 200) => send(res, status, 'text/html; charset=utf-8', body);
+const json = (res, obj, status = 200) =>
+  send(res, status, 'application/json; charset=utf-8', JSON.stringify(obj), 'no-store');
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', chunk => { data += chunk; if (data.length > 20000) req.destroy(); });
+    req.on('end', () => resolve(data));
+    req.on('error', reject);
+  });
+}
+
+function sitemap() {
+  const urls = [
+    { loc: '/', priority: '1.0' }, { loc: '/cases', priority: '0.8' }, { loc: '/qa', priority: '0.8' },
+    ...coreCases.map(c => ({ loc: `/case/${c.id}`, lastmod: c.date, priority: '0.9' })),
+    ...qaRows.map(r => ({ loc: `/qa/${r.id}`, lastmod: r.date, priority: '0.6' })),
+  ];
+  const body = urls.map(u =>
+    `  <url><loc>${SITE.domain}${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.priority}</priority></url>`
+  ).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>`;
+}
+
+export default async function handler(req, res) {
+  const url = new URL(req.url, 'http://localhost');
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+
+  try {
+    if (staticFiles[path]) {
+      const [file, type] = staticFiles[path];
+      return send(res, 200, type, readFileSync(join(publicDir, file), 'utf8'), 'public, max-age=86400');
+    }
+    if (path === '/robots.txt') {
+      return send(res, 200, 'text/plain; charset=utf-8',
+        `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE.domain}/sitemap.xml\n`);
+    }
+    if (path === '/sitemap.xml') return send(res, 200, 'application/xml; charset=utf-8', sitemap());
+    if (path === '/') return html(res, homePage(EXAMPLES, QA_META.count));
+
+    if (path === '/cases') {
+      return html(res, listPage({
+        title: `핵심 노동법 판례·질의회시 목록 — ${SITE.name}`,
+        description: '통상임금, 해고, 직장 내 괴롭힘 등 HR 실무 핵심 노동법 판례와 질의회시 목록.',
+        path, heading: '핵심 판례·질의회시',
+        items: coreCases.map(c => ({ href: `/case/${c.id}`, label: c.title, meta: c.cite })),
+      }));
+    }
+    if (path === '/qa') {
+      const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+      const per = 100;
+      const slice = qaRows.slice((page - 1) * per, page * per);
+      const items = slice.map(r => ({ href: `/qa/${r.id}`, label: r.title, meta: `${r.docNo} · ${r.date}` }));
+      if (page * per < qaRows.length) items.push({ href: `/qa?page=${page + 1}`, label: '다음 페이지 →', meta: '' });
+      return html(res, listPage({
+        title: `고용노동부 질의회시 목록 (${page}페이지) — ${SITE.name}`,
+        description: `고용노동부 노동포털 질의회시 ${QA_META.count.toLocaleString()}건 목록. 근로기준법, 임금, 근로시간, 해고 등 노동법 행정해석.`,
+        path: '/qa', heading: `고용노동부 질의회시 (${QA_META.count.toLocaleString()}건)`, items,
+      }));
+    }
+    const caseMatch = path.match(/^\/case\/(core-\d+)$/);
+    if (caseMatch) {
+      const c = getCoreCase(caseMatch[1]);
+      if (!c) return html(res, '<h1>찾을 수 없습니다</h1>', 404);
+      return html(res, coreCasePage(c));
+    }
+    const qaMatch = path.match(/^\/qa\/(\d+)$/);
+    if (qaMatch) {
+      const row = getQaRow(qaMatch[1]);
+      if (!row) return html(res, '<h1>찾을 수 없습니다</h1>', 404);
+      return html(res, qaPage(row));
+    }
+
+    if (path === '/api/search' && req.method === 'POST') {
+      const { text } = JSON.parse(await readBody(req) || '{}');
+      if (!text || String(text).trim().length < 5) {
+        return json(res, { error: '케이스를 5자 이상 입력해 주세요.' }, 400);
+      }
+      const local = searchLocal(String(text).slice(0, 5000));
+      const live = await searchLive(local.issues.length ? local.issues : local.keywords);
+      return json(res, {
+        issues: local.issues,
+        results: local.results.map(r => r.core ? {
+          kind: r.kind, similarity: r.similarity, title: r.item.title, cite: r.item.cite,
+          date: r.item.date, summary: r.item.holding, check: r.item.check,
+          href: `/case/${r.item.id}`, sourceUrl: r.item.url,
+        } : {
+          kind: r.kind, similarity: r.similarity, title: r.item.title, cite: r.item.docNo,
+          date: r.item.date, summary: r.item.answer, href: `/qa/${r.item.id}`,
+          sourceUrl: 'https://labor.moel.go.kr/cmmt/iqrs_list.do',
+        }),
+        live,
+        disclaimer: '정보 도구이며 법률 자문이 아닙니다.',
+      });
+    }
+    if (path === '/api/health') return json(res, { ok: true, liveApi: liveEnabled(), qaCount: QA_META.count });
+
+    return html(res, `<h1>페이지를 찾을 수 없습니다</h1><p><a href="/">홈으로</a></p>`, 404);
+  } catch (err) {
+    console.error(err);
+    return json(res, { error: '서버 오류가 발생했습니다.' }, 500);
+  }
+}
