@@ -1,10 +1,11 @@
 :root { --ink:#1a2233; --muted:#5b6577; --accent:#1d4ed8; --line:#e2e6ee; --bg:#f7f8fb; }
 * { box-sizing:border-box; }
 body { margin:0; font-family:-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.65; }
-.site-header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; background:#fff; border-bottom:1px solid var(--line); }
+.site-header { display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:space-between; align-items:center; padding:14px 20px; background:#fff; border-bottom:1px solid var(--line); }
 .logo { font-size:22px; font-weight:800; color:var(--ink); text-decoration:none; }
 .logo span { display:block; font-size:11px; font-weight:500; color:var(--muted); }
-nav a { margin-left:16px; color:var(--muted); text-decoration:none; font-size:14px; }
+nav { display:flex; flex-wrap:wrap; gap:4px 16px; justify-content:flex-end; }
+nav a { color:var(--muted); text-decoration:none; font-size:14px; white-space:nowrap; }
 nav a:hover { color:var(--accent); }
 main { max-width:860px; margin:0 auto; padding:28px 20px 48px; }
 .hero h1 { font-size:32px; margin:8px 0; }
@@ -32,6 +33,7 @@ textarea { width:100%; padding:12px; border:1px solid var(--line); border-radius
 .detail { background:#fff; border:1px solid var(--line); border-radius:14px; padding:26px; }
 .detail h1 { font-size:26px; line-height:1.4; }
 .cite { color:var(--muted); }
+.update-note { display:inline-block; color:var(--accent); background:#e8effe; border:1px solid #c7d7fb; border-radius:999px; padding:3px 12px; margin:0 0 8px; font-size:13px; font-weight:700; }
 .crumb { color:var(--muted); font-size:14px; }
 .filter-row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
 .filter-row .chip { text-decoration:none; color:var(--ink); }
