@@ -43,7 +43,8 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 <body>
 <header class="site-header">
   <a class="logo" href="/">${SITE.name}<span>nomusearch.kr</span></a>
-  <nav><a href="/">유사사례 검색</a><a href="/cases">핵심판례</a><a href="/core-qa">주요 질의회시</a><a href="/feedback">개선 요청</a></nav>
+  <nav>${[['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/core-qa', '주요 질의회시'], ['/feedback', '개선 요청']]
+    .map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
 </header>
 <main>${body}</main>
 <footer>
@@ -94,7 +95,7 @@ export function coreCasePage(c) {
   <p class="tags">${c.issues.map(i => `<span class="tag">${esc(i)}</span>`).join('')}</p>
   <h2>사실관계</h2><p>${esc(c.facts)}</p>
   <h2>판단 요지</h2><p>${esc(c.holding)}</p>
-  <h2>확인 포인트</h2><p>${esc(c.check)}</p>
+  <h2>확인 포인트</h2><p class="check">${esc(c.check)}</p>
   <p><a href="${esc(c.url)}" rel="noopener" target="_blank">원문 출처 보기</a></p>
   <p><a href="/">← 내 케이스로 유사사례 검색하기</a></p>
 </article>`;
@@ -222,4 +223,11 @@ export function listPage({ title, description, path, heading, items }) {
   <ul class="index-list">${items.map(it =>
     `<li>${it.kind ? kindBadge(it.kind) + ' ' : ''}<a href="${esc(it.href)}">${esc(it.label)}</a> <span>${esc(it.meta || '')}</span></li>`).join('')}</ul></section>`;
   return layout({ title, description, path, body });
+}
+
+export function notFoundPage() {
+  const body = `<section class="detail"><h1>페이지를 찾을 수 없습니다</h1>
+  <p>주소가 바뀌었거나 삭제된 페이지입니다.</p>
+  <p><a href="/">← 홈으로</a></p></section>`;
+  return layout({ title: `페이지를 찾을 수 없습니다 — ${SITE.name}`, description: SITE.description, path: '/404', body });
 }

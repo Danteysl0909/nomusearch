@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { searchLocal, getCoreCase, getQaRow, coreCases, qaRows, EXAMPLES, QA_META } from './search.js';
 import { searchLive, liveEnabled } from './lawapi.js';
-import { SITE, homePage, coreCasePage, qaPage, listPage, casesPage, feedbackPage, FEEDBACK_CATEGORIES, esc } from './render.js';
+import { SITE, homePage, coreCasePage, qaPage, listPage, casesPage, feedbackPage, notFoundPage, FEEDBACK_CATEGORIES, esc } from './render.js';
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const staticFiles = {
@@ -98,13 +98,13 @@ export default async function handler(req, res) {
     const caseMatch = path.match(/^\/case\/(core-\d+)$/);
     if (caseMatch) {
       const c = getCoreCase(caseMatch[1]);
-      if (!c) return html(res, '<h1>찾을 수 없습니다</h1>', 404);
+      if (!c) return html(res, notFoundPage(), 404);
       return html(res, coreCasePage(c));
     }
     const qaMatch = path.match(/^\/qa\/(\d+)$/);
     if (qaMatch) {
       const row = getQaRow(qaMatch[1]);
-      if (!row) return html(res, '<h1>찾을 수 없습니다</h1>', 404);
+      if (!row) return html(res, notFoundPage(), 404);
       return html(res, qaPage(row));
     }
 
@@ -164,7 +164,7 @@ export default async function handler(req, res) {
       return json(res, { ok: true, liveApi: liveEnabled(), qaCount: QA_META.count });
     }
 
-    return html(res, `<h1>페이지를 찾을 수 없습니다</h1><p><a href="/">홈으로</a></p>`, 404);
+    return html(res, notFoundPage(), 404);
   } catch (err) {
     console.error(err);
     return json(res, { error: '서버 오류가 발생했습니다.' }, 500);
