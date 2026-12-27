@@ -37,6 +37,10 @@ const kindClass = kind => ({
   '행정규칙': 'kind-rule', '법령해석': 'kind-interp',
 }[kind] || 'kind-case');
 const kindBadge = kind => `<span class="kind ${kindClass(kind)}">${esc(kind)}</span>`;
+// 핵심 자료 분류 라벨(핵심판례/주요 질의회시): 유형 배지와 유사도 사이에 외곽선 배지로 표시.
+// 일반 질의회시는 classification이 없어 라벨을 붙이지 않는다.
+const coreBadge = classification => classification
+  ? `<span class="core-label">${esc(classification)}</span>` : '';
 
 // 유사도 원형 배지: 90 이상 빨강, 70~89 초록, 70 미만 회색
 const simBadge = score => {
@@ -61,10 +65,9 @@ async function search() {
     out += `<h2>검색결과 ${data.results.length}건</h2>`;
     out += data.results.map(r => `
       <article class="card">
-        <p class="card-meta">${kindBadge(r.kind)} ${simBadge(r.similarity)}</p>
+        <p class="card-meta">${kindBadge(r.kind)}${coreBadge(r.classification)} ${simBadge(r.similarity)}</p>
         <h3><a href="${esc(r.href)}">${esc(r.title)}</a></h3>
         <p class="card-top-info">${esc(r.cite)}${r.date ? ` · ${esc(r.date)}` : ''} · <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">원문 바로가기</a></p>
-        ${r.check ? `<p class="check"><strong>주요 체크 포인트:</strong> ${esc(r.check)}</p>` : ''}
         <p>${esc((r.summary || '').slice(0, 300))}${(r.summary || '').length > 300 ? '…' : ''}</p>
         <p><a href="${esc(r.href)}">상세 보기</a></p>
       </article>`).join('');
