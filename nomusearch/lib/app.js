@@ -4,12 +4,13 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { searchLocal, getCoreCase, getQaRow, coreCases, qaRows, EXAMPLES, QA_META } from './search.js';
 import { searchLive, liveEnabled } from './lawapi.js';
-import { SITE, homePage, coreCasePage, qaPage, listPage, esc } from './render.js';
+import { SITE, homePage, coreCasePage, qaPage, listPage, casesPage, feedbackPage, FEEDBACK_CATEGORIES, esc } from './render.js';
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const staticFiles = {
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/feedback.js': ['feedback.js', 'text/javascript; charset=utf-8'],
 };
 
 function send(res, status, type, body, cache = 'public, max-age=3600') {
@@ -42,7 +43,7 @@ function validLastmod(d) {
 
 function sitemap() {
   const urls = [
-    { loc: '/', priority: '1.0' }, { loc: '/cases', priority: '0.8' }, { loc: '/qa', priority: '0.8' },
+    { loc: '/', priority: '1.0' }, { loc: '/cases', priority: '0.8' }, { loc: '/qa', priority: '0.8' }, { loc: '/feedback', priority: '0.4' },
     ...coreCases.map(c => ({ loc: `/case/${c.id}`, lastmod: validLastmod(c.date), priority: '0.9' })),
     ...qaRows.map(r => ({ loc: `/qa/${r.id}`, lastmod: validLastmod(r.date), priority: '0.6' })),
   ];
@@ -76,11 +77,9 @@ export default async function handler(req, res) {
     if (path === '/') return html(res, homePage(EXAMPLES, QA_META.count));
 
     if (path === '/cases') {
-      return html(res, listPage({
-        title: `핵심 노동법 판례·질의회시 목록 — ${SITE.name}`,
-        description: '통상임금, 해고, 임금체불, 직장 내 괴롭힘 등 근로자와 사용자 모두에게 필요한 핵심 노동법 판례와 질의회시 목록.',
-        path, heading: '핵심 판례·질의회시',
-        items: coreCases.map(c => ({ href: `/case/${c.id}`, label: c.title, meta: c.cite })),
+      return html(res, casesPage(coreCases, {
+        field: url.searchParams.get('field') || '',
+        type: url.searchParams.get('type') || '',
       }));
     }
     if (path === '/qa') {
@@ -130,6 +129,36 @@ export default async function handler(req, res) {
         disclaimer: '정보 도구이며 법률 자문이 아닙니다.',
       });
     }
+    if (path === '/feedback') return html(res, feedbackPage());
+
+    if (path === '/_feedback' && req.method === 'POST') {
+      const { category, content, website } = JSON.parse(await readBody(req) || '{}');
+      if (website) return json(res, { ok: true, mode: 'issue' }); // 허니팟: 봇은 조용히 무시
+      const cat = FEEDBACK_CATEGORIES.includes(category) ? category : '기타';
+      const text = String(content || '').trim().slice(0, 2000);
+      if (text.length < 5) return json(res, { error: '내용을 5자 이상 입력해 주세요.' }, 400);
+      const repo = process.env.FEEDBACK_REPO || 'Danteysl0909/nomusearch';
+      const title = `[개선 요청] ${cat}: ${text.split('\n')[0].slice(0, 60)}`;
+      const issueBody = `카테고리: ${cat}\n\n${text}\n\n---\n노무서치 개선 요청 폼에서 접수 (개인정보 미수집)`;
+      const token = process.env.GITHUB_TOKEN;
+      if (token) {
+        const r = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json', 'User-Agent': 'nomusearch-feedback',
+          },
+          body: JSON.stringify({ title, body: issueBody, labels: ['feedback'] }),
+        });
+        if (r.ok) return json(res, { ok: true, mode: 'issue' });
+        console.error('feedback issue create failed', r.status);
+        // 토큰이 있어도 실패하면 아래 대안으로 폴백
+      }
+      // 대안: 토큰 없이 GitHub 이슈 작성 화면(내용 미리 채움)으로 연결
+      const issueUrl = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(issueBody)}`;
+      return json(res, { ok: true, mode: 'link', issueUrl });
+    }
+
     if (path === '/api/health' || path === '/_health' || path === '/healthz') {
       return json(res, { ok: true, liveApi: liveEnabled(), qaCount: QA_META.count });
     }

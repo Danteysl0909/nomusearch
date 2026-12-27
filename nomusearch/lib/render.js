@@ -32,7 +32,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 <body>
 <header class="site-header">
   <a class="logo" href="/">${SITE.name}<span>nomusearch.kr</span></a>
-  <nav><a href="/">유사사례 검색</a><a href="/cases">핵심 판례</a><a href="/qa">질의회시</a></nav>
+  <nav><a href="/">유사사례 검색</a><a href="/cases">핵심 판례</a><a href="/qa">질의회시</a><a href="/feedback">개선 요청</a></nav>
 </header>
 <main>${body}</main>
 <footer>
@@ -45,16 +45,17 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 }
 
 export function homePage(examples, qaCount) {
+  const exampleText = examples[0]?.text || '';
   const body = `
 <section class="hero">
-  <h1>노동법 유사사례 검색</h1>
+  <h1>노동법 유사사례 검색 <span class="live-badge">법제처 DB 실시간 연동</span></h1>
   <p class="hero-sub">근로자도, 사용자도 — 내 상황과 비슷한 판례·질의회시를 근거와 함께 확인하세요.</p>
   <p>사건 사실관계를 입력하면 쟁점을 추출해, 관련 <strong>판례</strong>와 <strong>고용노동부 질의회시 ${qaCount.toLocaleString()}건</strong>에서
   유사한 사례를 유사도 순으로 찾아 출처와 함께 보여줍니다.</p>
 </section>
 <section class="search-box">
-  <label for="case-input">케이스 입력</label>
-  <textarea id="case-input" rows="5" placeholder="예: 회사에서 해고 통보를 받았는데 예고 기간이 30일이 안 됩니다. 해고예고수당을 받을 수 있나요?"></textarea>
+  <label for="case-input">케이스 입력 <span class="input-hint">아래 예시처럼 상황을 구체적으로 적어 주세요. 예시는 클릭하면 지워집니다.</span></label>
+  <textarea id="case-input" rows="5" class="is-example" data-example-text="${esc(exampleText)}" placeholder="예: ${esc(exampleText)}">${esc(exampleText)}</textarea>
   <div class="examples">${examples.map((e, i) =>
     `<button type="button" class="chip" data-example="${i}">${esc(e.label)}</button>`).join('')}</div>
   <button id="search-btn" type="button">유사사례 검색</button>
@@ -118,6 +119,60 @@ export function qaPage(row) {
       datePublished: row.date, inLanguage: 'ko-KR',
       author: { '@type': 'Organization', name: SITE.name },
     },
+  });
+}
+
+export function casesPage(cases, { field = '', type = '' } = {}) {
+  const fields = [...new Set(cases.map(c => c.field))];
+  const filtered = cases.filter(c => (!field || c.field === field) && (!type || c.type === type));
+  const groups = fields
+    .map(f => [f, filtered.filter(c => c.field === f)])
+    .filter(([, items]) => items.length);
+  const chip = (label, href, active) =>
+    `<a class="chip${active ? ' chip-active' : ''}" href="${esc(href)}">${esc(label)}</a>`;
+  const body = `<section class="detail">
+  <h1>핵심 판례·질의회시 (${filtered.length}건)</h1>
+  <p class="filter-row">${chip('전체', '/cases', !field && !type)}
+    ${chip('판례만', '/cases?type=case', type === 'case')}
+    ${chip('질의회시만', '/cases?type=qa', type === 'qa')}</p>
+  <p class="filter-row">${fields.map(f =>
+    chip(f, `/cases?field=${encodeURIComponent(f)}${type ? `&type=${type}` : ''}`, field === f)).join('')}</p>
+  ${groups.map(([f, items]) => `<h2>${esc(f)} (${items.length}건)</h2>
+  <ul class="index-list">${items.map(c =>
+    `<li><span class="kind">${c.type === 'case' ? '판례' : '질의회시'}</span> <a href="/case/${c.id}">${esc(c.title)}</a> <span>${esc(c.cite)}</span></li>`).join('')}</ul>`).join('')}
+  ${filtered.length ? '' : '<p>해당하는 핵심 사례가 없습니다.</p>'}
+  </section>`;
+  return layout({
+    title: `핵심 노동법 판례·질의회시 목록${field ? ` — ${field}` : ''} — ${SITE.name}`,
+    description: '통상임금, 해고, 임금체불, 직장 내 괴롭힘 등 근로자와 사용자 모두에게 필요한 핵심 노동법 판례와 질의회시 목록.',
+    path: '/cases', body,
+  });
+}
+
+export const FEEDBACK_CATEGORIES = ['검색 결과', '판례·질의회시 내용', '기능 제안', '오류 신고', '기타'];
+
+export function feedbackPage() {
+  const body = `<section class="detail">
+  <h1>개선 요청</h1>
+  <p>노무서치를 더 좋게 만들 의견을 보내 주세요. 이름·연락처 등 개인정보는 받지 않습니다.
+  구체적인 사건 상담은 받지 않으니, 개인을 특정할 수 있는 내용은 적지 말아 주세요.</p>
+  <form id="feedback-form" class="feedback-form">
+    <label>카테고리
+      <select id="fb-category">${FEEDBACK_CATEGORIES.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+    </label>
+    <label>내용
+      <textarea id="fb-content" rows="6" maxlength="2000" placeholder="예: 연차수당 케이스를 검색했는데 관련 질의회시가 더 위에 나오면 좋겠습니다."></textarea>
+    </label>
+    <input id="fb-website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <button id="fb-btn" type="submit">보내기</button>
+    <p id="fb-status" role="status"></p>
+  </form>
+  </section>
+  <script src="/feedback.js" defer></script>`;
+  return layout({
+    title: `개선 요청 — ${SITE.name}`,
+    description: '노무서치 개선 요청·오류 신고. 개인정보 없이 카테고리와 내용만 받습니다.',
+    path: '/feedback', body,
   });
 }
 
