@@ -37,7 +37,7 @@ h1, h2, h3 { font-family:var(--serif); color:var(--navy); }
 .logo-mark { width:36px; height:36px; flex:0 0 36px; object-fit:cover; border-radius:8px; border:1px solid rgba(197,162,83,.65); }
 .logo-text { display:inline-flex; align-items:baseline; gap:8px; white-space:nowrap; }
 .logo-name { font-family:var(--serif); }
-.logo-domain { font-family:var(--sans); font-size:11px; font-weight:500; letter-spacing:.14em; line-height:1; color:var(--gold); }
+.site-header .logo .logo-text .logo-domain { font-family:var(--sans); font-size:11px; font-weight:500; letter-spacing:.14em; line-height:1; color:var(--gold); }
 nav { display:flex; flex-wrap:wrap; gap:4px 18px; justify-content:flex-end; }
 nav a { color:#d8deeb; text-decoration:none; font-size:var(--fs-sub); font-weight:500; white-space:nowrap; padding:4px 0; border-bottom:2px solid transparent; }
 nav a:hover, nav a[aria-current="page"] { color:#fff; border-bottom-color:var(--gold); }
