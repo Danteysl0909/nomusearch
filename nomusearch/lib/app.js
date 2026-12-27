@@ -43,7 +43,14 @@ function sitemap() {
 
 export default async function handler(req, res) {
   const url = new URL(req.url, 'http://localhost');
-  const path = url.pathname.replace(/\/+$/, '') || '/';
+  // Vercel rewrite는 원래 경로를 __path 쿼리로 넘긴다(함수에는 목적지 경로가 보일 수 있음).
+  // 로컬 서버에서는 __path가 없으므로 req.url 경로를 그대로 쓴다.
+  const rawPath = url.searchParams.get('__path');
+  const matched = req.headers && req.headers['x-matched-path'];
+  let path = rawPath !== null ? '/' + rawPath.replace(/^\/+/, '')
+    : (url.pathname === '/api/index.js' || url.pathname === '/api/index') && matched ? matched
+    : url.pathname;
+  path = decodeURIComponent(path).replace(/\/+$/, '') || '/';
 
   try {
     if (staticFiles[path]) {
@@ -90,7 +97,7 @@ export default async function handler(req, res) {
       return html(res, qaPage(row));
     }
 
-    if (path === '/api/search' && req.method === 'POST') {
+    if ((path === '/api/search' || path === '/_search') && req.method === 'POST') {
       const { text } = JSON.parse(await readBody(req) || '{}');
       if (!text || String(text).trim().length < 5) {
         return json(res, { error: '케이스를 5자 이상 입력해 주세요.' }, 400);
@@ -112,7 +119,9 @@ export default async function handler(req, res) {
         disclaimer: '정보 도구이며 법률 자문이 아닙니다.',
       });
     }
-    if (path === '/api/health') return json(res, { ok: true, liveApi: liveEnabled(), qaCount: QA_META.count });
+    if (path === '/api/health' || path === '/_health' || path === '/healthz') {
+      return json(res, { ok: true, liveApi: liveEnabled(), qaCount: QA_META.count });
+    }
 
     return html(res, `<h1>페이지를 찾을 수 없습니다</h1><p><a href="/">홈으로</a></p>`, 404);
   } catch (err) {
