@@ -2,7 +2,7 @@
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import { searchLocal, getCoreCase, getQaRow, coreCases, qaRows, EXAMPLES, QA_META } from './search.js';
+import { searchLocal, getCoreCase, getQaRow, coreCases, qaRows, EXAMPLES, CORE_COUNTS } from './search.js';
 import { searchLive, liveEnabled } from './lawapi.js';
 import { SITE, homePage, coreCasePage, qaPage, listPage, casesPage, feedbackPage, notFoundPage, FEEDBACK_CATEGORIES, esc } from './render.js';
 
@@ -78,7 +78,9 @@ export default async function handler(req, res) {
         `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE.domain}/sitemap.xml\n`);
     }
     if (path === '/sitemap.xml') return send(res, 200, 'application/xml; charset=utf-8', sitemap());
-    if (path === '/') return html(res, homePage(EXAMPLES, QA_META.count));
+    if (path === '/') return html(res, homePage(EXAMPLES, {
+      qa: qaRows.length, coreCase: CORE_COUNTS.case, coreQa: CORE_COUNTS.qa,
+    }));
 
     if (path === '/cases' || path === '/core-qa') {
       return html(res, casesPage(coreCases, {
@@ -95,8 +97,8 @@ export default async function handler(req, res) {
       if (page * per < qaRows.length) items.push({ href: `/qa?page=${page + 1}`, label: '다음 페이지 →', meta: '' });
       return html(res, listPage({
         title: `고용노동부 질의회시 목록 (${page}페이지) — ${SITE.name}`,
-        description: `고용노동부 노동포털 질의회시 ${QA_META.count.toLocaleString()}건 목록. 근로기준법, 임금, 근로시간, 해고 등 노동법 행정해석.`,
-        path: '/qa', heading: `고용노동부 질의회시 (${QA_META.count.toLocaleString()}건)`, items,
+        description: `고용노동부 노동포털 질의회시 ${qaRows.length.toLocaleString()}건 목록. 근로기준법, 임금, 근로시간, 해고 등 노동법 행정해석.`,
+        path: '/qa', heading: `고용노동부 질의회시 (${qaRows.length.toLocaleString()}건)`, items,
       }));
     }
     const caseMatch = path.match(/^\/case\/(core-\d+)$/);
@@ -165,7 +167,10 @@ export default async function handler(req, res) {
     }
 
     if (path === '/api/health' || path === '/_health' || path === '/healthz') {
-      return json(res, { ok: true, liveApi: liveEnabled(), qaCount: QA_META.count });
+      return json(res, {
+        ok: true, liveApi: liveEnabled(), qaCount: qaRows.length,
+        coreCaseCount: CORE_COUNTS.case, coreQaCount: CORE_COUNTS.qa,
+      });
     }
 
     return html(res, notFoundPage(), 404);

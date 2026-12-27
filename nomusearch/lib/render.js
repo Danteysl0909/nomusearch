@@ -58,14 +58,15 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </html>`;
 }
 
-export function homePage(examples, qaCount) {
+export function homePage(examples, counts) {
+  const { qa: qaCount, coreCase: coreCaseCount, coreQa: coreQaCount } = counts;
   const exampleText = examples[0]?.text || '';
   const body = `
 <section class="hero">
   <h1>노무 유사사례 검색 <span class="live-badge">법제처 DB 실시간 연동</span></h1>
   <p class="hero-sub">근로자도, 사용자도 — 내 상황과 비슷한 판례·질의회시를 근거와 함께 확인하세요.</p>
-  <p>사건 사실관계를 입력하면 쟁점을 추출해, 관련 <strong>판례</strong>와 <strong>고용노동부 질의회시 ${qaCount.toLocaleString()}건</strong>에서
-  유사한 사례를 유사도 순으로 찾아 출처와 함께 보여줍니다.</p>
+  <p>사건 사실관계를 입력하면 쟁점을 추출해, <strong>핵심 판례 ${coreCaseCount.toLocaleString()}건</strong>·<strong>주요 질의회시 ${coreQaCount.toLocaleString()}건</strong>과
+  <strong>고용노동부 질의회시 ${qaCount.toLocaleString()}건</strong>에서 유사한 사례를 유사도 순으로 찾아 출처와 함께 보여줍니다.</p>
 </section>
 <section class="search-box">
   <label for="case-input">케이스 입력 <span class="input-hint">아래 예시처럼 상황을 구체적으로 적어 주세요. 예시는 클릭하면 지워집니다.</span></label>
@@ -169,7 +170,7 @@ export function casesPage(cases, { field = '', type = 'case', q = '' } = {}) {
     ...fields.map(f => filterLink(f, qs({ field: f }), field === f))]
     .join('<span class="filter-sep" aria-hidden="true">|</span>')}</nav>`;
   const body = `<section class="detail">
-  <h1>${heading} (${filtered.length}건)</h1>
+  <h1>${heading} (${filtered.length.toLocaleString()}건)</h1>
   ${isCase ? '<p class="update-note">핵심판례는 6개월 단위로 업데이트 합니다.</p>' : ''}
   <form class="list-search" method="get" action="${base}" role="search">
     ${field ? `<input type="hidden" name="field" value="${esc(field)}">` : ''}
@@ -177,12 +178,11 @@ export function casesPage(cases, { field = '', type = 'case', q = '' } = {}) {
     <button type="submit">검색</button>
     ${query ? `<a class="chip" href="${esc(base + (field ? `?field=${encodeURIComponent(field)}` : ''))}">검색 초기화</a>` : ''}
   </form>
-  ${groups.map(([f, items], i) => `${i === 0
-    ? `<div class="group-head"><h2>${esc(f)} (${items.length}건)</h2>${filterNav}</div>`
-    : `<h2>${esc(f)} (${items.length}건)</h2>`}
+  ${filterNav}
+  ${groups.map(([f, items]) => `<h2>${esc(f)} (${items.length.toLocaleString()}건)</h2>
   <ul class="index-list">${items.map(c =>
     `<li>${kindBadge(c.type === 'case' ? '판례' : '질의회시')} <a href="/case/${c.id}">${esc(c.title)}</a> <span>${esc(c.cite)}</span></li>`).join('')}</ul>`).join('')}
-  ${filtered.length ? '' : `${filterNav}<p>검색 결과가 없습니다. 다른 키워드로 검색해 보세요.</p>`}
+  ${filtered.length ? '' : '<p>검색 결과가 없습니다. 다른 키워드로 검색해 보세요.</p>'}
   </section>`;
   return layout({
     title: `${heading} 목록${field ? ` — ${field}` : ''} — ${SITE.name}`,

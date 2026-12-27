@@ -16,7 +16,14 @@ const qaRows = qa.rows.map((r, i) => ({
 }));
 
 export { coreCases, qaRows, EXAMPLES };
-export const QA_META = { source: qa.source, baseDate: qa.baseDate, count: qa.count };
+// 표시 건수는 데이터 파일의 count 메타값이 아니라 실제 행 수에서 계산한다.
+// 데이터셋(rows/core-cases)만 교체하면 홈·목록·헬스체크 숫자가 자동 갱신된다.
+export const QA_META = { source: qa.source, baseDate: qa.baseDate, count: qaRows.length };
+export const CORE_COUNTS = {
+  case: coreCases.filter(c => c.type === 'case').length,
+  qa: coreCases.filter(c => c.type === 'qa').length,
+  total: coreCases.length,
+};
 
 const PARTICLES = /(은|는|이|가|을|를|에|의|와|과|도|로|으로|에서|에게|한테|부터|까지|보다|처럼|마다|조차|마저|이나|나|든지|라도|이면|면|고|며|서|지|게|도록|려고|니까|지만|는데|던|는)$/;
 
