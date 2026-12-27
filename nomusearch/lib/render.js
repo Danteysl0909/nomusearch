@@ -44,7 +44,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </head>
 <body>
 <header class="site-header">
-  <a class="logo" href="/"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text">${SITE.name}<span>nomusearch.kr</span></span></a>
+  <a class="logo" href="/"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name">${SITE.name}</span><span class="logo-domain">nomusearch.kr</span></span></a>
   <nav>${[['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/core-qa', '주요 질의회시'], ['/feedback', '개선 요청']]
     .map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
 </header>
