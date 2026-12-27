@@ -78,7 +78,7 @@ export default async function handler(req, res) {
     if (path === '/cases') {
       return html(res, listPage({
         title: `핵심 노동법 판례·질의회시 목록 — ${SITE.name}`,
-        description: '통상임금, 해고, 임금체불, 직장 내 괴롭힘 등 근로자와 HR 모두에게 필요한 핵심 노동법 판례와 질의회시 목록.',
+        description: '통상임금, 해고, 임금체불, 직장 내 괴롭힘 등 근로자와 사용자 모두에게 필요한 핵심 노동법 판례와 질의회시 목록.',
         path, heading: '핵심 판례·질의회시',
         items: coreCases.map(c => ({ href: `/case/${c.id}`, label: c.title, meta: c.cite })),
       }));

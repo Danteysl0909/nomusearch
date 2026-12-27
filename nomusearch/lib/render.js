@@ -2,8 +2,8 @@
 export const SITE = {
   name: '노무서치',
   domain: 'https://nomusearch.kr',
-  title: '노무서치 — 근로자와 HR 모두를 위한 노동법 유사 판례·질의회시 검색',
-  description: '해고·임금체불·연차수당·직장 내 괴롭힘 등 내 상황을 입력하면 관련 노동법 판례와 고용노동부 질의회시·법령해석을 유사도 순으로 찾아 출처와 함께 제공합니다. 근로자와 HR 모두를 위한 노무 정보 검색 도구.',
+  title: '노무서치 — 근로자와 사용자 모두를 위한 노동법 유사 판례·질의회시 검색',
+  description: '해고·임금체불·연차수당·직장 내 괴롭힘 등 내 상황을 입력하면 관련 노동법 판례와 고용노동부 질의회시·법령해석을 유사도 순으로 찾아 출처와 함께 제공합니다. 근로자와 사용자 모두를 위한 노무 정보 검색 도구.',
 };
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
@@ -48,7 +48,7 @@ export function homePage(examples, qaCount) {
   const body = `
 <section class="hero">
   <h1>노동법 유사사례 검색</h1>
-  <p class="hero-sub">근로자도, HR 담당자도 — 내 상황과 비슷한 판례·질의회시를 근거와 함께 확인하세요.</p>
+  <p class="hero-sub">근로자도, 사용자도 — 내 상황과 비슷한 판례·질의회시를 근거와 함께 확인하세요.</p>
   <p>사건 사실관계를 입력하면 쟁점을 추출해, 관련 <strong>판례</strong>와 <strong>고용노동부 질의회시 ${qaCount.toLocaleString()}건</strong>에서
   유사한 사례를 유사도 순으로 찾아 출처와 함께 보여줍니다.</p>
 </section>
