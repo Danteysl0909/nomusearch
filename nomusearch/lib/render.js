@@ -39,6 +39,9 @@ ${process.env.NAVER_SITE_VERIFICATION ? `<meta name="naver-site-verification" co
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:image" content="${SITE.domain}/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="${SITE.name} 로고">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0e1e3a">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
@@ -51,13 +54,13 @@ ${process.env.NAVER_SITE_VERIFICATION ? `<meta name="naver-site-verification" co
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=20261228-sans-all">
+<link rel="stylesheet" href="/styles.css?v=20261228-tools">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body>
 <header class="site-header">
   <a class="logo" href="/"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name" style="color:#c5a253">${SITE.name}</span><span class="logo-domain" style="font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1;color:#c5a253">nomusearch.kr</span></span></a>
-  <nav>${[['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/core-qa', '주요 질의회시'], ['/feedback', '개선 요청']]
+  <nav>${[['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/core-qa', '주요 질의회시'], ['/calculators', '계산기'], ['/rates', '최저임금·요율'], ['/feedback', '개선 요청']]
     .map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
 </header>
 <main>${body}</main>
@@ -66,21 +69,35 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
     <p class="footer-topics-title">주요 키워드로 판례·질의회시 찾기</p>
     <p>${TOPICS.map(t => `<a href="/topic/${t.slug}">${esc(t.keyword)}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
   </nav>
+  <nav class="footer-topics" aria-label="노무 도구">
+    <p class="footer-topics-title">노무 도구</p>
+    <p>${[['/calculators', '퇴직금·연차수당·실업급여·주휴수당 계산기'], ['/rates', '2027년 최저임금·4대보험 요율'], ['/checklist', '근로계약서 체크리스트']]
+      .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
+  </nav>
   <p class="disclaimer">본 서비스는 판례·질의회시 등 공개 자료를 검색해 제공하는 <strong>정보 도구</strong>이며, 법률 자문이 아닙니다.
   구체적인 사건 판단은 공인노무사·변호사 등 전문가와 상담하시기 바랍니다. 입력한 케이스는 저장되지 않습니다.</p>
   <p>자료 출처: 법제처 국가법령정보센터, 고용노동부 노동포털 질의회시(공공데이터포털)</p>
 </footer>
+<script defer src="/share.js?v=20261228-share"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>`;
 }
 
 // 상단 메뉴 4개 페이지 공통 타이틀 밴드: 같은 위치·크기·설명 스타일
-const pageHead = (titleHtml, descHtml) => `
+export const pageHead = (titleHtml, descHtml) => `
 <section class="page-head">
   <h1>${titleHtml}</h1>
   <div class="page-desc">${descHtml}</div>
 </section>`;
+
+
+// 공유 바: 링크 복사 + 앱 공유(Web Share). 검색 결과·상세·토픽 페이지 공통.
+export const shareBar = (path, title, text = '') => `
+<div class="share-bar">
+  <button type="button" class="chip share-btn" data-share-copy data-share-url="${esc(SITE.domain + path)}">링크 복사</button>
+  <button type="button" class="chip share-btn" data-share-native data-share-url="${esc(SITE.domain + path)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}">공유하기</button>
+</div>`;
 
 export function homePage(examples, counts) {
   const { qa: qaCount, coreCase: coreCaseCount, coreQa: coreQaCount } = counts;
@@ -106,7 +123,7 @@ export function homePage(examples, counts) {
     `<a class="chip" href="/topic/${t.slug}">${esc(t.keyword)}</a>`).join('')}</div>
 </section>
 <script>window.__EXAMPLES__=${JSON.stringify(examples.map(e => e.text))};</script>
-<script src="/app.js?v=20261228-core-label" defer></script>`;
+<script src="/app.js?v=20261228-share" defer></script>`;
   return layout({
     title: SITE.title, description: SITE.description, path: '/', body,
     jsonLd: {
@@ -123,6 +140,7 @@ export function coreCasePage(c) {
   <p class="crumb"><a href="${c.type === 'case' ? '/cases' : '/core-qa'}">${c.type === 'case' ? '핵심판례' : '주요 질의회시'}</a> › ${esc(c.field)}</p>
   <h1>${esc(c.title)}</h1>
   <p class="cite">${kindBadge(kind)} ${esc(c.cite)} · ${esc(c.date)}</p>
+  ${shareBar(`/case/${c.id}`, `${c.title} | ${SITE.name}`, `${c.cite} ${kind} — 노무서치에서 확인하세요.`)}
   <p class="tags">${c.issues.map(i => `<span class="tag">${esc(i)}</span>`).join('')}</p>
   <h2>사실관계</h2><p>${esc(c.facts)}</p>
   <h2>판단 요지</h2><p>${esc(c.holding)}</p>
@@ -149,6 +167,7 @@ export function qaPage(row) {
   <p class="crumb"><a href="/qa">고용노동부 질의회시</a></p>
   <h1>${esc(row.title)}</h1>
   <p class="cite">${kindBadge('질의회시')} 고용노동부 질의회시 ${esc(row.docNo)} · ${esc(row.date)}</p>
+  ${shareBar(`/qa/${row.id}`, `${row.title} | ${SITE.name}`, `고용노동부 질의회시 ${row.docNo} — 노무서치에서 확인하세요.`)}
   <h2>질의 요지</h2><p>${esc(row.question)}</p>
   <h2>회시 요지</h2><p>${esc(row.answer)}</p>
   <p><a href="https://labor.moel.go.kr/cmmt/iqrs_list.do" rel="noopener" target="_blank">노동포털 질의회시 원문 검색</a></p>
@@ -274,6 +293,7 @@ export function topicPage(topic, { cases, coreQa, qaItems }) {
     `<p class="page-lead">${esc(topic.keyword)} 관련 핵심 판례와 고용노동부 질의회시를 모았습니다.</p>
   <p>${esc(topic.intro)}</p>`)}
   <section class="panel detail">
+  ${shareBar(`/topic/${topic.slug}`, `${heading} | ${SITE.name}`, `${topic.keyword} 관련 판례·질의회시 모음 — 노무서치`)}
   ${cases.length ? `<h2>${esc(topic.keyword)} 핵심 판례</h2>${topicList(cases, '판례')}` : ''}
   ${coreQa.length ? `<h2>${esc(topic.keyword)} 주요 질의회시</h2>${topicList(coreQa, '질의회시')}` : ''}
   ${qaItems.length ? `<h2>고용노동부 질의회시에서 찾기</h2>
