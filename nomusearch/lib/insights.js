@@ -18,7 +18,7 @@ export const subscribeButton = () => `
   <a class="btn subscribe-btn" href="${esc(subscribeUrl())}" data-subscribe-url="${esc(subscribeUrl())}" rel="noopener">매주 1회 구독 신청하기</a>
 </div>`;
 
-const metaLine = i => `${esc(i.date)} · ${esc(i.author)} · ${esc(i.category)}`;
+const metaLine = i => esc(i.date);
 
 export function insightsPage() {
   const body = `${pageHead('노무 인사이트',
@@ -27,7 +27,7 @@ export function insightsPage() {
   <section class="panel detail">
   ${subscribeButton()}
   <ul class="index-list insight-list">${INSIGHTS.map(i =>
-    `<li><a href="/insight/${esc(i.slug)}">${esc(i.title)}</a> <span>${metaLine(i)}</span><p class="insight-desc">${esc(i.description)}</p></li>`).join('')}</ul>
+    `<li><a href="/insight/${esc(i.slug)}">${esc(i.title)}</a><span class="insight-date">${metaLine(i)}</span></li>`).join('')}</ul>
   </section>`;
   return layout({
     title: `노무 인사이트 — 판례를 실무로 번역 | ${SITE.name}`,
@@ -45,7 +45,7 @@ export function insightsPage() {
 export function insightPage(i) {
   const body = `${pageHead(esc(i.title),
     `<p class="page-lead">${esc(i.description)}</p>
-  <p>${metaLine(i)} · ${esc(i.caseCite)}</p>`)}
+  <p>${metaLine(i)}</p>`)}
   <section class="panel detail insight-article">
   ${shareBar(`/insight/${i.slug}`, `${i.title} | ${SITE.name}`, i.description)}
   ${i.sections.map(s => `<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}

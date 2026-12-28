@@ -55,7 +55,7 @@ ${process.env.NAVER_SITE_VERIFICATION ? `<meta name="naver-site-verification" co
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=20261229-calc-menu">
+<link rel="stylesheet" href="/styles.css?v=20261229-mobile-overflow">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body>
@@ -264,7 +264,7 @@ export function feedbackPage() {
     <label>내용
       <textarea id="fb-content" rows="6" maxlength="2000" placeholder="예: 연차수당 케이스를 검색했는데 관련 질의회시가 더 위에 나오면 좋겠습니다."></textarea>
     </label>
-    <input id="fb-website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <input id="fb-website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none">
     <button id="fb-btn" type="submit">보내기</button>
     <p id="fb-status" role="status"></p>
   </form>

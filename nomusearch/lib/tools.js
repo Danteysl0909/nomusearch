@@ -3,6 +3,8 @@ import { SITE, layout, pageHead, shareBar, esc } from './render.js';
 
 const DISCLAIMER = '<p class="disclaimer">이 계산 결과는 입력값을 기준으로 한 <strong>추정치</strong>이며 법률 자문이 아닙니다. 실제 금액은 임금 구성, 소정근로시간, 취업규칙·단체협약, 세금·보험료 공제에 따라 달라질 수 있습니다. 구체적인 판단은 공인노무사·변호사 등 전문가와 상담하시기 바랍니다. 입력한 값은 서버로 전송·저장되지 않습니다.</p>';
 
+const calcButton = (key) => `<div class="calc-actions"><button type="button" class="btn calc-btn" data-calc-button="${key}">계산하기</button></div>`;
+
 const field = (id, label, attrs = '', hint = '') => `
     <label class="calc-field"><span>${label}${hint ? ` <span class="input-hint">${hint}</span>` : ''}</span>
       <input id="${id}" ${attrs}></label>`;
@@ -35,6 +37,7 @@ export function calculatorsPage() {
     ${field('ord-monthly-hours', '월 통상임금 산정 기준시간', 'type="number" min="1" inputmode="numeric" value="209"', '주 40시간이면 보통 209시간')}
     ${field('ord-daily-hours', '1일 소정근로시간', 'type="number" min="1" max="24" inputmode="numeric" value="8"')}
   </div>
+  ${calcButton('ordinary')}
   <div class="calc-result" id="ord-result" aria-live="polite"></div>
   <p>연장·야간·휴일근로수당, 실적에 따라 달라지는 성과급, 실비변상 성격의 금액은 원칙적으로 통상임금에서 제외됩니다. 항목별 포함 여부는 명칭이 아니라 지급 조건과 운용 실태로 판단합니다.</p>
   <p><a href="/topic/ordinary-wage">통상임금 판례·질의회시 보기 →</a></p>
@@ -50,6 +53,7 @@ export function calculatorsPage() {
     ${field('avg-annual', '최근 1년 연차미사용수당 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 600000"', '3/12 가산')}
     ${field('avg-ordinary-daily', '1일 통상임금 (원, 선택)', 'type="number" min="0" inputmode="numeric" placeholder="예: 114000"', '평균임금과 비교')}
   </div>
+  ${calcButton('average')}
   <div class="calc-result" id="avg-result" aria-live="polite"></div>
   <p>평균임금이 통상임금보다 적으면 통상임금을 평균임금으로 봅니다(근로기준법 제2조 제2항). 육아휴직·출산전후휴가·업무상 요양 등 법령상 제외 기간이 최근 3개월에 있으면 그 기간과 그 기간의 임금을 빼고 계산해야 합니다.</p>
   <p><a href="/calculators#severance">이 평균임금으로 퇴직금 계산하기 →</a></p>
@@ -66,6 +70,7 @@ export function calculatorsPage() {
     ${field('sev-total3', '또는 최근 3개월 임금 총액 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 9200000"')}
     ${field('sev-days3', '최근 3개월 총일수', 'type="number" min="1" inputmode="numeric" value="92"')}
   </div>
+  ${calcButton('severance')}
   <div class="calc-result" id="sev-result" aria-live="polite"></div>
   <p><a href="/topic/severance-pay">퇴직금 판례·질의회시 보기 →</a></p>
 
@@ -82,6 +87,7 @@ export function calculatorsPage() {
     ${field('ann-years', '근속 연수 (참고)', 'type="number" min="0" inputmode="numeric" placeholder="예: 3"')}
     ${field('ann-months', '근속 개월 (1년 미만일 때)', 'type="number" min="0" max="11" inputmode="numeric" placeholder="예: 6"')}
   </div>
+  ${calcButton('annual')}
   <div class="calc-result" id="ann-result" aria-live="polite"></div>
   <p><a href="/topic/annual-leave-pay">연차수당 판례·질의회시 보기 →</a></p>
 
@@ -99,6 +105,7 @@ export function calculatorsPage() {
     <label class="calc-field"><span>이직 연도</span>
       <select id="unemp-year"><option value="2026">2026년</option><option value="2027">2027년</option></select></label>
   </div>
+  ${calcButton('unemployment')}
   <div class="calc-result" id="unemp-result" aria-live="polite"></div>
   <p><a href="/rates">최저임금·4대보험 요율 확인하기 →</a></p>
 
@@ -111,13 +118,14 @@ export function calculatorsPage() {
     ${field('week-wage', '시급 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 10700"', '2027년 최저임금 10,700원')}
     ${field('week-hours', '1주 소정근로시간', 'type="number" min="0" max="52" step="0.5" inputmode="decimal" placeholder="예: 40"')}
   </div>
+  ${calcButton('weekly')}
   <div class="calc-result" id="week-result" aria-live="polite"></div>
   <p><a href="/topic/weekly-holiday-pay">주휴수당 판례·질의회시 보기 →</a> · <a href="/topic/minimum-wage">최저임금 판례·질의회시 보기 →</a></p>
   </section>
 
   ${DISCLAIMER}
   </section>
-  <script src="/calculators.js?v=20261229-calc-menu" defer></script>`;
+  <script src="/calculators.js?v=20261229-calc-button" defer></script>`;
   return layout({
     title: `통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기 | ${SITE.name}`,
     description: '통상임금 계산기, 평균임금 계산기, 퇴직금 계산기, 연차미사용수당 계산기, 실업급여(구직급여) 계산기, 주휴수당 계산기. 월급 구성항목과 최근 3개월 임금을 입력하면 시간급 통상임금과 1일 평균임금부터 계산 과정과 함께 예상 금액을 보여줍니다.',
