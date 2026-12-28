@@ -9,15 +9,6 @@ export const INSIGHTS = JSON.parse(readFileSync(dataPath, 'utf8'))
   .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
 export const getInsight = slug => INSIGHTS.find(i => i.slug === slug);
 
-// 구독 신청 링크는 환경변수 SUBSCRIBE_URL로 교체한다. 미설정 시 '#' 플레이스홀더.
-export const subscribeUrl = () => process.env.SUBSCRIBE_URL || '#';
-
-export const subscribeButton = () => `
-<div class="subscribe-box">
-  <p><strong>노무 인사이트</strong>를 매주 1회 받아보세요. 판례 하나를 골라 HR 실무 점검 항목으로 번역해 드립니다.</p>
-  <a class="btn subscribe-btn" href="${esc(subscribeUrl())}" data-subscribe-url="${esc(subscribeUrl())}" rel="noopener">매주 1회 구독 신청하기</a>
-</div>`;
-
 const metaLine = i => esc(i.date);
 
 export function insightsPage() {
@@ -25,7 +16,6 @@ export function insightsPage() {
     `<p class="page-lead">판례를 실무로 번역합니다.</p>
   <p>매주 1회, 핵심 판례 하나를 골라 근로자와 사용자, 그리고 HR 실무자가 지금 점검할 항목으로 정리합니다.</p>`)}
   <section class="panel detail">
-  ${subscribeButton()}
   <ul class="index-list insight-list">${INSIGHTS.map(i =>
     `<li><a href="/insight/${esc(i.slug)}">${esc(i.title)}</a><span class="insight-date">${metaLine(i)}</span></li>`).join('')}</ul>
   </section>`;
@@ -53,7 +43,6 @@ export function insightPage(i) {
   <p>원문 출처: <a href="${esc(i.sourceUrl)}" rel="noopener" target="_blank">${esc(i.caseCite)} — 법제처 국가법령정보센터</a></p>
   ${(i.related || []).length ? `<h2>관련 자료</h2><ul class="index-list">${i.related.map(r =>
     `<li><a href="${esc(r.href)}">${esc(r.label)}</a></li>`).join('')}</ul>` : ''}
-  ${subscribeButton()}
   <p><a href="/insights">← 노무 인사이트 목록으로</a></p>
   </section>`;
   return layout({
