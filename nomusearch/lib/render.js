@@ -70,6 +70,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
   구체적인 사건 판단은 공인노무사·변호사 등 전문가와 상담하시기 바랍니다. 입력한 케이스는 저장되지 않습니다.</p>
   <p>자료 출처: 법제처 국가법령정보센터, 고용노동부 노동포털 질의회시(공공데이터포털)</p>
 </footer>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>`;
 }
