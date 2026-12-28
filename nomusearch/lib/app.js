@@ -13,8 +13,15 @@ const staticFiles = {
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/feedback.js': ['feedback.js', 'text/javascript; charset=utf-8'],
   '/logo.webp': ['logo.webp', 'image/webp'],
+  '/favicon.ico': ['favicon.ico', 'image/x-icon'],
   '/favicon.png': ['favicon.png', 'image/png'],
-  '/favicon.ico': ['favicon.png', 'image/png'],
+  '/favicon-16x16.png': ['favicon-16x16.png', 'image/png'],
+  '/favicon-32x32.png': ['favicon-32x32.png', 'image/png'],
+  '/favicon-48x48.png': ['favicon-48x48.png', 'image/png'],
+  '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
+  '/icon-192.png': ['icon-192.png', 'image/png'],
+  '/icon-512.png': ['icon-512.png', 'image/png'],
+  '/site.webmanifest': ['site.webmanifest', 'application/manifest+json; charset=utf-8'],
 };
 
 function send(res, status, type, body, cache = 'public, max-age=3600') {
