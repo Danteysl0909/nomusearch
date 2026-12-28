@@ -224,9 +224,6 @@ footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--muted)
 }
 
 /* 노무 인사이트 칼럼 */
-.subscribe-box { background:var(--gold-soft); border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:0 var(--radius-sm) var(--radius-sm) 0; padding:16px 18px; margin:0 0 20px; }
-.subscribe-box p { margin:0 0 12px; line-height:1.65; }
-.subscribe-box .subscribe-note { margin:12px 0 0; font-size:var(--fs-sub); color:var(--muted); }
 .insight-list li { padding:14px 4px; }
 .insight-list .insight-date { margin-left:auto; white-space:nowrap; }
 .insight-article p { line-height:1.8; }
