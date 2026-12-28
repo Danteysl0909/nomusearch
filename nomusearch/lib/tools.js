@@ -8,15 +8,56 @@ const field = (id, label, attrs = '', hint = '') => `
       <input id="${id}" ${attrs}></label>`;
 
 export function calculatorsPage() {
-  const body = `${pageHead('노무 계산기 — 퇴직금·연차수당·실업급여·주휴수당',
+  const menu = [
+    ['ordinary-wage', '통상임금', '월급 구성항목으로 시간급 구하기'],
+    ['average-wage', '평균임금', '최근 3개월 임금으로 1일 평균임금 구하기'],
+    ['severance', '퇴직금', '평균임금과 재직기간으로 계산'],
+    ['annual-leave', '연차수당', '미사용 연차 일수만큼 계산'],
+    ['unemployment', '실업급여', '구직급여 1일 금액과 총액 추정'],
+    ['weekly-holiday', '주휴수당', '시급과 주 소정근로시간으로 계산'],
+  ];
+  const body = `${pageHead('노무 계산기 — 통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당',
     `<p class="page-lead">근로자도, 사용자도 — 자주 헷갈리는 금액을 바로 계산해 보세요.</p>
-  <p>퇴직금, 연차미사용수당, 실업급여(구직급여), 주휴수당을 표준 산식으로 계산하고 계산 과정을 함께 보여줍니다. 입력값은 브라우저 안에서만 계산되며 저장되지 않습니다.</p>`)}
+  <p>아래 목록에서 계산기를 고르면 해당 계산기만 표시됩니다. 통상임금·평균임금부터 퇴직금, 연차미사용수당, 실업급여(구직급여), 주휴수당까지 표준 산식으로 계산하고 계산 과정을 함께 보여줍니다. 입력값은 브라우저 안에서만 계산되며 저장되지 않습니다.</p>`)}
   <section class="panel detail">
-  ${shareBar('/calculators', `노무 계산기 | ${SITE.name}`, '퇴직금·연차수당·실업급여·주휴수당 계산기 — 노무서치')}
-  <nav class="filter-row" aria-label="계산기 바로가기">${[['#severance', '퇴직금'], ['#annual-leave', '연차수당'], ['#unemployment', '실업급여'], ['#weekly-holiday', '주휴수당']]
-    .map(([href, label]) => `<a class="filter-link" href="${href}">${label} 계산기</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</nav>
+  ${shareBar('/calculators', `노무 계산기 | ${SITE.name}`, '통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기 — 노무서치')}
+  <nav class="calc-menu" aria-label="계산기 목록">${menu.map(([id, label, desc]) =>
+    `<a class="calc-menu-item" href="#${id}" data-calc-tab="${id}"><strong>${label} 계산기</strong><span>${desc}</span></a>`).join('')}</nav>
 
-  <h2 id="severance">퇴직금 계산기</h2>
+  <section class="calc-panel" id="ordinary-wage" data-calc-panel aria-labelledby="ordinary-wage-title">
+  <h2 id="ordinary-wage-title">통상임금 계산기</h2>
+  <p>통상임금은 소정근로의 대가로 정기적·일률적으로 지급하기로 정한 임금입니다(근로기준법 시행령 제6조). 연장·야간·휴일 가산수당, 해고예고수당, 연차수당의 기준이 됩니다. 2024년 12월 19일 대법원 전원합의체 판결 이후에는 지급일 재직 조건이 붙은 정기상여금도 통상임금에 포함될 수 있습니다. 아래에 월급 구성항목 중 통상임금에 해당하는 항목만 입력하세요.</p>
+  <div class="calc-grid">
+    ${field('ord-base', '월 기본급 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 2500000"')}
+    ${field('ord-fixed', '월 고정수당 합계 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 200000"', '직책·자격·근속수당 등')}
+    ${field('ord-bonus', '연간 정기상여금 총액 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 3600000"', '월 환산해 더합니다')}
+    ${field('ord-welfare', '월 정기 복리후생비 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 200000"', '식대 등 정기·일률 지급분')}
+    ${field('ord-monthly-hours', '월 통상임금 산정 기준시간', 'type="number" min="1" inputmode="numeric" value="209"', '주 40시간이면 보통 209시간')}
+    ${field('ord-daily-hours', '1일 소정근로시간', 'type="number" min="1" max="24" inputmode="numeric" value="8"')}
+  </div>
+  <div class="calc-result" id="ord-result" aria-live="polite"></div>
+  <p>연장·야간·휴일근로수당, 실적에 따라 달라지는 성과급, 실비변상 성격의 금액은 원칙적으로 통상임금에서 제외됩니다. 항목별 포함 여부는 명칭이 아니라 지급 조건과 운용 실태로 판단합니다.</p>
+  <p><a href="/topic/ordinary-wage">통상임금 판례·질의회시 보기 →</a></p>
+  </section>
+
+  <section class="calc-panel" id="average-wage" data-calc-panel aria-labelledby="average-wage-title">
+  <h2 id="average-wage-title">평균임금 계산기</h2>
+  <p>1일 평균임금 = 산정사유 발생일 이전 3개월 임금 총액 ÷ 그 기간의 총일수(근로기준법 제2조 제1항 제6호). 퇴직금과 실업급여(기초일액)의 기준이 됩니다. 연간 단위로 지급되는 상여금과 연차미사용수당은 최근 1년 지급액의 3/12만 3개월 임금 총액에 가산합니다(고용노동부 안내 기준). 최근 3개월 임금 총액에는 기본급·수당뿐 아니라 그 기간에 받은 연장·야간수당 등 임금 전부를 넣으세요. 단, 상여금·연차수당을 3개월 총액에 이미 넣었다면 아래 가산 칸과 중복되지 않게 하세요.</p>
+  <div class="calc-grid">
+    ${field('avg-total3', '최근 3개월 임금 총액 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 9600000"')}
+    ${field('avg-days3', '최근 3개월 총일수', 'type="number" min="1" inputmode="numeric" value="92"', '달력 일수')}
+    ${field('avg-bonus', '최근 1년 상여금 총액 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 5200000"', '3/12 가산')}
+    ${field('avg-annual', '최근 1년 연차미사용수당 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 600000"', '3/12 가산')}
+    ${field('avg-ordinary-daily', '1일 통상임금 (원, 선택)', 'type="number" min="0" inputmode="numeric" placeholder="예: 114000"', '평균임금과 비교')}
+  </div>
+  <div class="calc-result" id="avg-result" aria-live="polite"></div>
+  <p>평균임금이 통상임금보다 적으면 통상임금을 평균임금으로 봅니다(근로기준법 제2조 제2항). 육아휴직·출산전후휴가·업무상 요양 등 법령상 제외 기간이 최근 3개월에 있으면 그 기간과 그 기간의 임금을 빼고 계산해야 합니다.</p>
+  <p><a href="/calculators#severance">이 평균임금으로 퇴직금 계산하기 →</a></p>
+  </section>
+
+  <section class="calc-panel" id="severance" data-calc-panel aria-labelledby="severance-title">
+
+  <h2 id="severance-title">퇴직금 계산기</h2>
   <p>퇴직금 = 1일 평균임금 × 30 × 재직일수 ÷ 365. 계속근로기간 1년 이상, 1주 소정근로시간 15시간 이상인 근로자에게 발생합니다. 평균임금은 퇴직 전 3개월 임금 총액을 그 기간의 총일수로 나눈 금액입니다.</p>
   <div class="calc-grid">
     ${field('sev-start', '입사일', 'type="date"')}
@@ -28,7 +69,10 @@ export function calculatorsPage() {
   <div class="calc-result" id="sev-result" aria-live="polite"></div>
   <p><a href="/topic/severance-pay">퇴직금 판례·질의회시 보기 →</a></p>
 
-  <h2 id="annual-leave">연차수당 계산기</h2>
+  </section>
+
+  <section class="calc-panel" id="annual-leave" data-calc-panel aria-labelledby="annual-leave-title">
+  <h2 id="annual-leave-title">연차수당 계산기</h2>
   <p>연차미사용수당 = 1일 통상임금 × 미사용 연차 일수. 1일 통상임금은 월 통상임금을 월 소정근로시간(주 40시간 기준 보통 209시간)으로 나눈 시간급에 1일 소정근로시간을 곱해 구합니다.</p>
   <div class="calc-grid">
     ${field('ann-monthly', '월 통상임금 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 3000000"')}
@@ -41,7 +85,10 @@ export function calculatorsPage() {
   <div class="calc-result" id="ann-result" aria-live="polite"></div>
   <p><a href="/topic/annual-leave-pay">연차수당 판례·질의회시 보기 →</a></p>
 
-  <h2 id="unemployment">실업급여 계산기</h2>
+  </section>
+
+  <section class="calc-panel" id="unemployment" data-calc-panel aria-labelledby="unemployment-title">
+  <h2 id="unemployment-title">실업급여 계산기</h2>
   <p>구직급여 1일 금액은 이직 전 평균임금(기초일액)의 60%를 원칙으로 하되, 연도별 상한액·하한액이 적용됩니다. 아래는 월 임금에서 기초일액을 근사한 <strong>간단 추정</strong>입니다. 소정급여일수는 이직일 연령과 피보험기간에 따라 120~270일입니다.</p>
   <div class="calc-grid">
     ${field('unemp-monthly', '이직 전 월 평균임금 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 3000000"')}
@@ -55,7 +102,10 @@ export function calculatorsPage() {
   <div class="calc-result" id="unemp-result" aria-live="polite"></div>
   <p><a href="/rates">최저임금·4대보험 요율 확인하기 →</a></p>
 
-  <h2 id="weekly-holiday">주휴수당 계산기</h2>
+  </section>
+
+  <section class="calc-panel" id="weekly-holiday" data-calc-panel aria-labelledby="weekly-holiday-title">
+  <h2 id="weekly-holiday-title">주휴수당 계산기</h2>
   <p>1주 소정근로시간이 15시간 이상이고 소정근로일을 개근하면 유급 주휴일이 발생합니다. 주휴시간 = (1주 소정근로시간 ÷ 40) × 8시간(최대 8시간)이며, 주휴수당 = 시급 × 주휴시간입니다.</p>
   <div class="calc-grid">
     ${field('week-wage', '시급 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 10700"', '2027년 최저임금 10,700원')}
@@ -63,14 +113,15 @@ export function calculatorsPage() {
   </div>
   <div class="calc-result" id="week-result" aria-live="polite"></div>
   <p><a href="/topic/weekly-holiday-pay">주휴수당 판례·질의회시 보기 →</a> · <a href="/topic/minimum-wage">최저임금 판례·질의회시 보기 →</a></p>
+  </section>
 
   ${DISCLAIMER}
   </section>
-  <script src="/calculators.js?v=20261228-tools" defer></script>`;
+  <script src="/calculators.js?v=20261229-calc-menu" defer></script>`;
   return layout({
-    title: `퇴직금·연차수당·실업급여·주휴수당 계산기 | ${SITE.name}`,
-    description: '퇴직금 계산기, 연차미사용수당 계산기, 실업급여(구직급여) 계산기, 주휴수당 계산기. 평균임금·재직기간·통상임금을 입력하면 계산 과정과 함께 예상 금액을 보여줍니다.',
-    keywords: '퇴직금 계산기, 연차수당 계산기, 연차미사용수당, 실업급여 계산기, 구직급여, 주휴수당 계산기, 평균임금, 통상임금',
+    title: `통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기 | ${SITE.name}`,
+    description: '통상임금 계산기, 평균임금 계산기, 퇴직금 계산기, 연차미사용수당 계산기, 실업급여(구직급여) 계산기, 주휴수당 계산기. 월급 구성항목과 최근 3개월 임금을 입력하면 시간급 통상임금과 1일 평균임금부터 계산 과정과 함께 예상 금액을 보여줍니다.',
+    keywords: '통상임금 계산기, 평균임금 계산기, 퇴직금 계산기, 연차수당 계산기, 연차미사용수당, 실업급여 계산기, 구직급여, 주휴수당 계산기, 통상시급, 1일 평균임금',
     path: '/calculators', body,
     jsonLd: {
       '@context': 'https://schema.org', '@type': 'WebApplication', name: '노무 계산기',

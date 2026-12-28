@@ -16,7 +16,6 @@ export const subscribeButton = () => `
 <div class="subscribe-box">
   <p><strong>노무 인사이트</strong>를 매주 1회 받아보세요. 판례 하나를 골라 HR 실무 점검 항목으로 번역해 드립니다.</p>
   <a class="btn subscribe-btn" href="${esc(subscribeUrl())}" data-subscribe-url="${esc(subscribeUrl())}" rel="noopener">매주 1회 구독 신청하기</a>
-  <p class="subscribe-note">RSS로도 구독할 수 있습니다: <a href="/insights.xml">/insights.xml</a></p>
 </div>`;
 
 const metaLine = i => `${esc(i.date)} · ${esc(i.author)} · ${esc(i.category)}`;
