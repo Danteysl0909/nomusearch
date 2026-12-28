@@ -217,4 +217,23 @@
     });
     pair[1]();
   });
+
+  // 명시적 "계산하기" 버튼: 입력 중 자동 계산과 별개로, 눌렀을 때 다시 계산해 결과를 보여준다.
+  var calcByKey = {
+    ordinary: [calcOrdinary, 'ord-result'],
+    average: [calcAverage, 'avg-result'],
+    severance: [calcSeverance, 'sev-result'],
+    annual: [calcAnnual, 'ann-result'],
+    unemployment: [calcUnemployment, 'unemp-result'],
+    weekly: [calcWeekly, 'week-result']
+  };
+  Array.prototype.slice.call(document.querySelectorAll('[data-calc-button]')).forEach(function (button) {
+    button.addEventListener('click', function () {
+      var entry = calcByKey[button.getAttribute('data-calc-button')];
+      if (!entry) return;
+      entry[0]();
+      var result = document.getElementById(entry[1]);
+      if (result) result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
 })();

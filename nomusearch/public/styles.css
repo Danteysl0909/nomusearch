@@ -17,7 +17,12 @@
 * { box-sizing:border-box; font-family:var(--sans); }
 html, body, button, input, select, textarea, optgroup, option { font-family:var(--sans); }
 ::placeholder { font-family:var(--sans); }
-body { margin:0; font-family:var(--sans); font-size:var(--fs-body); color:var(--ink); background:var(--bg); line-height:1.7; -webkit-font-smoothing:antialiased; }
+/* 모바일 가로 넘침 방지: 어떤 요소도 뷰포트보다 넓어져 옆으로 밀리지 않게 */
+html, body { max-width:100%; overflow-x:hidden; overflow-x:clip; }
+body { margin:0; font-family:var(--sans); font-size:var(--fs-body); color:var(--ink); background:var(--bg); line-height:1.7; -webkit-font-smoothing:antialiased; overflow-wrap:break-word; }
+img, svg, video, canvas { max-width:100%; }
+pre, code { max-width:100%; overflow-x:auto; }
+h1, h2, h3, p, a, li, td, th, label, span, strong { word-break:keep-all; overflow-wrap:break-word; }
 p { margin:0 0 12px; }
 a { color:var(--navy-3); text-underline-offset:3px; }
 a:hover { color:var(--gold-dark); }
@@ -155,7 +160,8 @@ footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--muted)
 /* 키워드 랜딩(/topic/*) 내부 링크 — 기존 칩·패널 스타일과 통일 */
 .topic-links { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
 .topic-panel h2 { margin-top:0; }
-.footer-topics { margin-bottom:18px; }
+/* 푸터 링크 묶음은 <nav>지만 헤더 메뉴 flex를 쓰면 긴 링크 문단이 옆으로 밀려 가로 넘침 발생 */
+.footer-topics { display:block; margin-bottom:18px; }
 .footer-topics-title { font-weight:700; color:var(--navy); margin:0 0 6px; }
 .footer-topics p { margin:0; line-height:1.9; }
 .footer-topics a { color:var(--muted); text-decoration:none; }
@@ -167,7 +173,7 @@ footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--muted)
 .share-note { font-size:var(--fs-meta); color:var(--muted); line-height:1.5; }
 
 /* 노무 도구: 계산기 · 요율표 · 체크리스트 (공통 디자인 시스템 동일) */
-.calc-menu { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:16px 0 6px; }
+.calc-menu { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); gap:10px; margin:16px 0 6px; }
 .calc-menu-item { display:grid; gap:3px; padding:13px 15px; background:var(--white); border:1px solid var(--line); border-radius:var(--radius-sm); text-decoration:none; }
 .calc-menu-item strong { color:var(--navy); font-size:var(--fs-body); }
 .calc-menu-item span { color:var(--muted); font-size:var(--fs-meta); line-height:1.5; }
@@ -177,10 +183,12 @@ footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--muted)
 .calc-menu-item.calc-menu-active span { color:#d8deea; }
 .calc-panel[hidden] { display:none; }
 .calc-panel > h2 { margin-top:22px; }
-.calc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px 18px; margin:16px 0 8px; }
+.calc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:14px 18px; margin:16px 0 8px; }
 .calc-field { display:grid; gap:7px; font-family:var(--sans); font-size:var(--fs-body); font-weight:700; color:var(--navy); }
 .calc-field input, .calc-field select { width:100%; padding:12px 14px; border:1px solid var(--line-strong); border-radius:var(--radius-sm); font:inherit; font-size:15px; line-height:1.6; background:var(--white); color:var(--ink); }
 .calc-field input:focus, .calc-field select:focus { border-color:var(--gold); outline:2px solid rgba(197,162,83,.4); outline-offset:0; }
+.calc-actions { margin:14px 0 4px; }
+.calc-btn { min-width:160px; }
 .calc-result { background:#fbf7ea; border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:0 var(--radius-sm) var(--radius-sm) 0; padding:16px 18px; margin:12px 0 14px; }
 .calc-result > p:last-child, .calc-steps li:last-child { margin-bottom:0; }
 .calc-amount { font-size:var(--fs-card); color:var(--navy); margin:0 0 8px; }
@@ -219,6 +227,32 @@ footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--muted)
 .subscribe-box { background:var(--gold-soft); border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:0 var(--radius-sm) var(--radius-sm) 0; padding:16px 18px; margin:0 0 20px; }
 .subscribe-box p { margin:0 0 12px; line-height:1.65; }
 .subscribe-box .subscribe-note { margin:12px 0 0; font-size:var(--fs-sub); color:var(--muted); }
-.insight-list li { padding:14px 0; }
-.insight-desc { margin:6px 0 0; color:var(--muted); font-size:var(--fs-sub); line-height:1.65; }
+.insight-list li { padding:14px 4px; }
+.insight-list .insight-date { margin-left:auto; white-space:nowrap; }
 .insight-article p { line-height:1.8; }
+
+/* 모바일 가로 넘침 안전장치 (390px 기준 점검) */
+/* flex/grid 자식은 기본 min-width:auto라 긴 내용이 부모를 밀어낼 수 있어 0으로 해제 */
+.panel, .search-box, .detail, .card, .calc-panel, .table-wrap { min-width:0; max-width:100%; }
+.index-list li > *, .card-meta > *, .calc-menu-item, .calc-field,
+.list-search input[type="search"], .filter-row .filter-link,
+.insight-list a, .checklist-item label > span, .logo, .logo-text { min-width:0; }
+.index-list a, .insight-list a { overflow-wrap:anywhere; }
+textarea, select, input[type="search"], .calc-field input, .calc-field select { max-width:100%; min-width:0; }
+.btn, .chip { max-width:100%; }
+.chip { white-space:normal; text-align:left; }
+.table-wrap { -webkit-overflow-scrolling:touch; }
+/* 타이틀 밴드: 좁은 화면에서는 100vw 대신 main 패딩만큼만 음수 마진으로 풀블리드
+   (100vw는 스크롤바 폭까지 포함해 가로 넘침을 만들 수 있음) */
+@media (max-width:860px) {
+  .page-head { width:auto; margin-left:-20px; margin-right:-20px; }
+}
+@media (max-width:640px) {
+  .page-head { margin-left:-16px; margin-right:-16px; }
+  .logo-text { flex-wrap:wrap; white-space:normal; }
+  .live-badge { white-space:normal; }
+  /* 요율표: 제목 셀 nowrap 해제해 표 자체가 화면 안에 들어오게 */
+  .rate-table thead th, .rate-table tbody th { white-space:normal; }
+  .calc-btn { min-width:0; width:100%; }
+  .list-search input[type="search"] { flex-basis:100%; }
+}
