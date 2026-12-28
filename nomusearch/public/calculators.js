@@ -1,0 +1,135 @@
+// 노무 계산기 — 클라이언트 계산만 수행, 입력값은 서버로 전송·저장되지 않는다.
+// 순수 계산 함수는 Node 테스트에서도 불러 쓸 수 있게 분리한다.
+(function () {
+  'use strict';
+  var won = function (n) { return Math.round(n).toLocaleString('ko-KR') + '원'; };
+  var num = function (n, d) { return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 0 : d }); };
+
+  // 퇴직금 = 1일 평균임금 × 30 × 재직일수 ÷ 365 (근로자퇴직급여 보장법 제8조)
+  function severance(avgDailyWage, serviceDays) {
+    if (!(avgDailyWage > 0) || !(serviceDays > 0)) return null;
+    return { amount: avgDailyWage * 30 * serviceDays / 365, eligible: serviceDays >= 365 };
+  }
+  // 연차미사용수당 = 1일 통상임금 × 미사용 일수. 1일 통상임금 = 월 통상임금 ÷ 월 소정근로시간 × 1일 소정근로시간
+  function annualLeavePay(monthlyOrdinaryWage, monthlyHours, dailyHours, unusedDays) {
+    if (!(monthlyOrdinaryWage > 0) || !(monthlyHours > 0) || !(dailyHours > 0) || !(unusedDays >= 0)) return null;
+    var daily = monthlyOrdinaryWage / monthlyHours * dailyHours;
+    return { dailyWage: daily, amount: daily * unusedDays };
+  }
+  // 연차 발생일수 (근로기준법 제60조): 1년 미만 월 1일, 1년 이상 15일 + 2년마다 1일 가산(최대 25일)
+  function annualLeaveDays(years, months) {
+    if (years < 1) return Math.min(11, Math.max(0, months || 0));
+    return Math.min(25, 15 + Math.floor((years - 1) / 2));
+  }
+  // 주휴수당: 1주 소정근로시간 15시간 이상 개근 시, 주휴시간 = (주 소정근로시간 ÷ 40) × 8 (상한 8시간)
+  function weeklyHolidayPay(hourlyWage, weeklyHours) {
+    if (!(hourlyWage > 0) || !(weeklyHours > 0)) return null;
+    if (weeklyHours < 15) return { eligible: false, holidayHours: 0, amount: 0, monthly: 0 };
+    var holidayHours = Math.min(weeklyHours, 40) / 40 * 8;
+    var amount = hourlyWage * holidayHours;
+    return { eligible: true, holidayHours: holidayHours, amount: amount, monthly: amount * 365 / 7 / 12 };
+  }
+  // 실업급여(구직급여) 추정: 기초일액(평균임금 일액)의 60%, 상·하한 적용. 소정급여일수는 연령·피보험기간 표.
+  var UNEMPLOYMENT = {
+    2026: { minWage: 10320, cap: 68100 },
+    // 2027년 하한(10,700×80%×8=68,480원)이 현행 상한(68,100원)을 넘어, 상한 개정 전까지 하한이 보장된다.
+    2027: { minWage: 10700, cap: 68100 }
+  };
+  function benefitDays(age50OrDisabled, insuredYears) {
+    var table = age50OrDisabled ? [120, 180, 210, 240, 270] : [120, 150, 180, 210, 240];
+    var idx = insuredYears < 1 ? 0 : insuredYears < 3 ? 1 : insuredYears < 5 ? 2 : insuredYears < 10 ? 3 : 4;
+    return table[idx];
+  }
+  function unemployment(monthlyWage, dailyHours, age50OrDisabled, insuredYears, year) {
+    var rule = UNEMPLOYMENT[year] || UNEMPLOYMENT[2026];
+    if (!(monthlyWage > 0)) return null;
+    var hours = Math.min(8, Math.max(4, dailyHours || 8));
+    var baseDaily = monthlyWage * 12 / 365; // 월 임금에서 평균임금 일액 근사
+    var raw = baseDaily * 0.6;
+    var floor = rule.minWage * 0.8 * hours;
+    var cap = Math.max(rule.cap, floor);
+    var daily = Math.min(cap, Math.max(floor, raw));
+    var days = benefitDays(age50OrDisabled, insuredYears);
+    return { baseDaily: baseDaily, raw: raw, floor: floor, cap: cap, daily: daily, days: days, total: daily * days, monthly30: daily * 30 };
+  }
+
+  var api = { severance: severance, annualLeavePay: annualLeavePay, annualLeaveDays: annualLeaveDays, weeklyHolidayPay: weeklyHolidayPay, unemployment: unemployment, benefitDays: benefitDays };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
+  if (typeof document === 'undefined') { globalThis.NomuCalc = api; return; }
+
+  function val(id) { var el = document.getElementById(id); return el ? parseFloat(String(el.value).replace(/[^0-9.]/g, '')) || 0 : 0; }
+  function set(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
+  function dateVal(id) { var el = document.getElementById(id); if (!el || !el.value) return null; var d = new Date(el.value + 'T00:00:00'); return isNaN(d) ? null : d; }
+
+  function calcSeverance() {
+    var start = dateVal('sev-start'), end = dateVal('sev-end');
+    var total3 = val('sev-total3'), days3 = val('sev-days3') || 92;
+    var avg = val('sev-avg') || (total3 > 0 ? total3 / days3 : 0);
+    if (!start || !end || end <= start || !(avg > 0)) {
+      set('sev-result', '<p class="calc-hint">입사일·퇴직일과 평균임금(또는 최근 3개월 임금 총액)을 입력해 주세요.</p>'); return;
+    }
+    var serviceDays = Math.round((end - start) / 86400000);
+    var r = severance(avg, serviceDays);
+    var years = serviceDays / 365;
+    set('sev-result',
+      '<p class="calc-amount">예상 퇴직금 <strong>' + won(r.amount) + '</strong></p>' +
+      '<ul class="calc-steps">' +
+      '<li>재직일수: ' + num(serviceDays) + '일 (약 ' + num(years, 2) + '년) — 퇴직일을 마지막 근무일 다음 날로 계산</li>' +
+      '<li>1일 평균임금: ' + won(avg) + (val('sev-avg') ? '' : ' (최근 3개월 임금 총액 ' + won(total3) + ' ÷ ' + num(days3) + '일)') + '</li>' +
+      '<li>계산: ' + won(avg) + ' × 30 × ' + num(serviceDays) + '일 ÷ 365 = ' + won(r.amount) + '</li>' +
+      (r.eligible ? '' : '<li><strong>재직기간이 1년 미만이면 법정 퇴직금이 발생하지 않습니다.</strong> 1주 소정근로시간 15시간 미만인 경우도 제외됩니다.</li>') +
+      '</ul>');
+  }
+  function calcAnnual() {
+    var r = annualLeavePay(val('ann-monthly'), val('ann-monthly-hours') || 209, val('ann-daily-hours') || 8, val('ann-days'));
+    var years = val('ann-years'), months = val('ann-months');
+    var grant = (years || months) ? '<li>참고 — 근속 ' + num(years) + '년 ' + num(months) + '개월 기준 연차 발생일수: 약 <strong>' + annualLeaveDays(years, months) + '일</strong> (출근율 80% 이상 등 요건 충족 시)</li>' : '';
+    if (!r) { set('ann-result', '<p class="calc-hint">월 통상임금과 미사용 연차 일수를 입력해 주세요.</p>'); return; }
+    set('ann-result',
+      '<p class="calc-amount">예상 연차미사용수당 <strong>' + won(r.amount) + '</strong></p>' +
+      '<ul class="calc-steps">' +
+      '<li>1일 통상임금: ' + won(val('ann-monthly')) + ' ÷ ' + num(val('ann-monthly-hours') || 209) + '시간 × ' + num(val('ann-daily-hours') || 8) + '시간 = ' + won(r.dailyWage) + '</li>' +
+      '<li>계산: ' + won(r.dailyWage) + ' × 미사용 ' + num(val('ann-days'), 1) + '일 = ' + won(r.amount) + '</li>' + grant + '</ul>');
+  }
+  function calcUnemployment() {
+    var year = parseInt((document.getElementById('unemp-year') || {}).value, 10) || 2026;
+    var age50 = (document.getElementById('unemp-age') || {}).value === '50';
+    var r = unemployment(val('unemp-monthly'), val('unemp-hours') || 8, age50, val('unemp-years'), year);
+    if (!r) { set('unemp-result', '<p class="calc-hint">이직 전 월 평균임금을 입력해 주세요.</p>'); return; }
+    set('unemp-result',
+      '<p class="calc-amount">예상 구직급여 <strong>1일 ' + won(r.daily) + '</strong> · 총 ' + won(r.total) + '</p>' +
+      '<ul class="calc-steps">' +
+      '<li>기초일액(평균임금 일액 근사): 월 ' + won(val('unemp-monthly')) + ' × 12 ÷ 365 = ' + won(r.baseDaily) + ', 그 60% = ' + won(r.raw) + '</li>' +
+      '<li>' + year + '년 기준 하한 ' + won(r.floor) + ' · 상한 ' + won(r.cap) + ' 적용 → 1일 ' + won(r.daily) + ' (30일 환산 ' + won(r.monthly30) + ')</li>' +
+      '<li>소정급여일수: ' + num(r.days) + '일 → 총 예상액 ' + won(r.daily) + ' × ' + num(r.days) + '일 = ' + won(r.total) + '</li>' +
+      (year === 2027 ? '<li>2027년은 하한액이 현행 상한액을 넘어 상한 개정이 논의 중입니다. 실제 지급액은 이직 시점 고용센터 안내를 확인하세요.</li>' : '') +
+      '<li>수급 요건(피보험기간 180일 이상, 비자발적 이직 등)을 충족해야 하며, 대기기간 7일은 지급되지 않습니다.</li></ul>');
+  }
+  function calcWeekly() {
+    var r = weeklyHolidayPay(val('week-wage'), val('week-hours'));
+    if (!r) { set('week-result', '<p class="calc-hint">시급과 1주 소정근로시간을 입력해 주세요.</p>'); return; }
+    if (!r.eligible) {
+      set('week-result', '<p class="calc-amount">주휴수당 <strong>발생하지 않음</strong></p><ul class="calc-steps"><li>1주 소정근로시간이 15시간 미만이면 주휴일·주휴수당이 발생하지 않습니다.</li></ul>'); return;
+    }
+    set('week-result',
+      '<p class="calc-amount">예상 주휴수당 <strong>주 ' + won(r.amount) + '</strong> (월 환산 약 ' + won(r.monthly) + ')</p>' +
+      '<ul class="calc-steps">' +
+      '<li>주휴시간: ' + num(Math.min(val('week-hours'), 40)) + '시간 ÷ 40 × 8 = ' + num(r.holidayHours, 2) + '시간</li>' +
+      '<li>계산: 시급 ' + won(val('week-wage')) + ' × ' + num(r.holidayHours, 2) + '시간 = ' + won(r.amount) + '</li>' +
+      '<li>1주 소정근로일을 개근해야 발생합니다. 월 환산은 주 금액 × 365 ÷ 7 ÷ 12 근사입니다.</li></ul>');
+  }
+
+  var bindings = [
+    [['sev-start', 'sev-end', 'sev-avg', 'sev-total3', 'sev-days3'], calcSeverance],
+    [['ann-monthly', 'ann-monthly-hours', 'ann-daily-hours', 'ann-days', 'ann-years', 'ann-months'], calcAnnual],
+    [['unemp-monthly', 'unemp-hours', 'unemp-age', 'unemp-years', 'unemp-year'], calcUnemployment],
+    [['week-wage', 'week-hours'], calcWeekly]
+  ];
+  bindings.forEach(function (pair) {
+    pair[0].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.addEventListener('input', pair[1]); el.addEventListener('change', pair[1]); }
+    });
+    pair[1]();
+  });
+})();

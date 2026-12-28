@@ -161,3 +161,46 @@ footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--muted)
 .footer-topics a { color:var(--muted); text-decoration:none; }
 .footer-topics a:hover { color:var(--gold-dark); text-decoration:underline; }
 .footer-topics .filter-sep { color:var(--gold); margin:0 7px; font-size:var(--fs-meta); }
+
+.share-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0 4px; }
+.share-btn { font-weight:600; }
+.share-note { font-size:var(--fs-meta); color:var(--muted); line-height:1.5; }
+
+/* 노무 도구: 계산기 · 요율표 · 체크리스트 (공통 디자인 시스템 동일) */
+.calc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px 18px; margin:16px 0 8px; }
+.calc-field { display:grid; gap:7px; font-family:var(--sans); font-size:var(--fs-body); font-weight:700; color:var(--navy); }
+.calc-field input, .calc-field select { width:100%; padding:12px 14px; border:1px solid var(--line-strong); border-radius:var(--radius-sm); font:inherit; font-size:15px; line-height:1.6; background:var(--white); color:var(--ink); }
+.calc-field input:focus, .calc-field select:focus { border-color:var(--gold); outline:2px solid rgba(197,162,83,.4); outline-offset:0; }
+.calc-result { background:#fbf7ea; border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:0 var(--radius-sm) var(--radius-sm) 0; padding:16px 18px; margin:12px 0 14px; }
+.calc-result > p:last-child, .calc-steps li:last-child { margin-bottom:0; }
+.calc-amount { font-size:var(--fs-card); color:var(--navy); margin:0 0 8px; }
+.calc-amount strong { color:var(--gold-dark); }
+.calc-steps { margin:0; padding-left:20px; font-size:var(--fs-sub); line-height:1.7; color:var(--muted); }
+.calc-steps li { margin-bottom:4px; }
+.calc-hint { color:var(--muted); font-size:var(--fs-sub); margin:0; }
+.table-wrap { overflow-x:auto; margin:12px 0 16px; }
+.rate-table { width:100%; border-collapse:collapse; font-size:var(--fs-sub); line-height:1.6; background:var(--white); }
+.rate-table th, .rate-table td { border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
+.rate-table thead th { background:var(--navy); color:#fff; font-weight:700; white-space:nowrap; }
+.rate-table tbody th { background:#fbf7ea; color:var(--navy); font-weight:700; white-space:nowrap; }
+.rate-table td strong { color:var(--gold-dark); }
+.checklist-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:16px 0 4px; }
+.checklist-actions .btn { padding:10px 24px; font-size:15px; }
+.checklist { list-style:none; padding:0; margin:0; }
+.checklist-item { padding:12px 4px; border-bottom:1px solid var(--line); }
+.checklist-item:last-child { border-bottom:0; }
+.checklist-item label { display:flex; gap:10px; align-items:flex-start; font-weight:600; color:var(--navy); cursor:pointer; line-height:1.6; }
+.checklist-item input[type="checkbox"] { width:18px; height:18px; flex:0 0 18px; margin-top:4px; accent-color:var(--navy); }
+.checklist-note { margin:4px 0 0 28px; font-size:var(--fs-sub); color:var(--muted); line-height:1.65; }
+@media (max-width:640px) {
+  .calc-grid { grid-template-columns:1fr; }
+  .rate-table th, .rate-table td { padding:8px 10px; }
+}
+@media print {
+  .site-header, footer, .share-bar, .checklist-actions, .page-head { display:none !important; }
+  body { background:#fff; }
+  main { max-width:none; padding:0; }
+  .panel, .detail { border:0; box-shadow:none; margin:0; padding:0; }
+  .checklist-item { break-inside:avoid; }
+  a { color:var(--ink); text-decoration:none; }
+}

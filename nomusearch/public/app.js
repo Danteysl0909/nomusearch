@@ -61,8 +61,16 @@ async function search() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || '검색 실패');
     status.textContent = '';
+    // 공유 가능한 URL: 입력 케이스를 ?q=에 담아 주소창에 반영한다(새로고침·공유 시 자동 검색).
+    const shareUrl = `${location.origin}/?q=${encodeURIComponent(text)}`;
+    history.replaceState(null, '', shareUrl);
     let out = '';
     out += `<h2>검색결과 ${data.results.length}건</h2>`;
+    out += `<div class="share-bar">
+      <button type="button" class="chip share-btn" data-share-copy data-share-url="${esc(shareUrl)}">결과 링크 복사</button>
+      <button type="button" class="chip share-btn" data-share-native data-share-url="${esc(shareUrl)}" data-share-title="노무서치 유사사례 검색 결과" data-share-text="내 케이스와 비슷한 판례·질의회시 검색 결과입니다.">공유하기</button>
+      <span class="share-note">공유 링크에는 입력한 케이스가 포함됩니다. 개인정보가 있으면 지우고 공유하세요.</span>
+    </div>`;
     out += data.results.map(r => `
       <article class="card">
         <p class="card-meta">${kindBadge(r.kind)}${coreBadge(r.classification)} ${simBadge(r.similarity)}</p>
@@ -87,3 +95,11 @@ async function search() {
   } finally { btn.disabled = false; }
 }
 btn.addEventListener('click', search);
+
+// 공유 링크(?q=...)로 들어오면 케이스를 채우고 바로 검색한다.
+const sharedQuery = new URLSearchParams(location.search).get('q');
+if (sharedQuery && sharedQuery.trim().length >= 5) {
+  input.value = sharedQuery;
+  input.classList.remove('is-example');
+  search();
+}
