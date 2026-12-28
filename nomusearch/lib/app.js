@@ -7,6 +7,7 @@ import { searchLive, liveEnabled } from './lawapi.js';
 import { SITE, homePage, coreCasePage, qaPage, listPage, casesPage, feedbackPage, topicPage, topicsIndexPage, notFoundPage, FEEDBACK_CATEGORIES, esc } from './render.js';
 import { TOPICS, getTopic, topicCoreItems, topicQaItems } from './topics.js';
 import { calculatorsPage, ratesPage, checklistPage } from './tools.js';
+import { INSIGHTS, getInsight, insightsPage, insightPage, insightsRss } from './insights.js';
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const staticFiles = {
@@ -59,7 +60,8 @@ function validLastmod(d) {
 function sitemap() {
   const urls = [
     { loc: '/', priority: '1.0' }, { loc: '/cases', priority: '0.8' }, { loc: '/core-qa', priority: '0.8' }, { loc: '/qa', priority: '0.8' }, { loc: '/feedback', priority: '0.4' },
-    { loc: '/topics', priority: '0.9' }, { loc: '/calculators', priority: '0.9' }, { loc: '/rates', priority: '0.9' }, { loc: '/checklist', priority: '0.8' },
+    { loc: '/topics', priority: '0.9' }, { loc: '/calculators', priority: '0.9' }, { loc: '/rates', priority: '0.9' }, { loc: '/checklist', priority: '0.8' }, { loc: '/insights', priority: '0.9' },
+    ...INSIGHTS.map(i => ({ loc: `/insight/${i.slug}`, lastmod: validLastmod(i.date), priority: '0.9' })),
     ...TOPICS.map(t => ({ loc: `/topic/${t.slug}`, priority: '0.9' })),
     ...coreCases.map(c => ({ loc: `/case/${c.id}`, lastmod: validLastmod(c.date), priority: '0.9' })),
     ...qaRows.map(r => ({ loc: `/qa/${r.id}`, lastmod: validLastmod(r.date), priority: '0.6' })),
@@ -120,6 +122,14 @@ export default async function handler(req, res) {
     if (path === '/calculators') return html(res, calculatorsPage());
     if (path === '/rates') return html(res, ratesPage());
     if (path === '/checklist') return html(res, checklistPage());
+    if (path === '/insights') return html(res, insightsPage());
+    if (path === '/insights.xml') return send(res, 200, 'application/rss+xml; charset=utf-8', insightsRss());
+    const insightMatch = path.match(/^\/insight\/([a-z0-9-]+)$/);
+    if (insightMatch) {
+      const insight = getInsight(insightMatch[1]);
+      if (!insight) return html(res, notFoundPage(), 404);
+      return html(res, insightPage(insight));
+    }
     const topicMatch = path.match(/^\/topic\/([a-z0-9-]+)$/);
     if (topicMatch) {
       const topic = getTopic(topicMatch[1]);
