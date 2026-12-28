@@ -5,6 +5,25 @@
   var won = function (n) { return Math.round(n).toLocaleString('ko-KR') + '원'; };
   var num = function (n, d) { return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 0 : d }); };
 
+  // 통상임금: 월 환산 통상임금(기본급+고정수당+정기상여금÷12+정기 복리후생비) ÷ 월 산정 기준시간 = 시간급
+  function ordinaryWage(base, fixedAllowances, annualBonus, welfare, monthlyHours, dailyHours) {
+    var bonusMonthly = (annualBonus || 0) / 12;
+    var monthly = (base || 0) + (fixedAllowances || 0) + bonusMonthly + (welfare || 0);
+    if (!(monthly > 0) || !(monthlyHours > 0)) return null;
+    var hourly = monthly / monthlyHours;
+    return { monthly: monthly, bonusMonthly: bonusMonthly, hourly: hourly, daily: hourly * (dailyHours || 8) };
+  }
+  // 평균임금: (최근 3개월 임금 총액 + 최근 1년 상여금×3/12 + 최근 1년 연차미사용수당×3/12) ÷ 3개월 총일수
+  // 평균임금이 통상임금보다 적으면 통상임금을 평균임금으로 본다 (근로기준법 제2조 제2항)
+  function averageWage(total3, days3, annualBonus, annualLeavePayYear, ordinaryDaily) {
+    if (!(total3 > 0) || !(days3 > 0)) return null;
+    var bonusAdd = (annualBonus || 0) * 3 / 12;
+    var annualAdd = (annualLeavePayYear || 0) * 3 / 12;
+    var total = total3 + bonusAdd + annualAdd;
+    var daily = total / days3;
+    var applied = Math.max(daily, ordinaryDaily || 0);
+    return { bonusAdd: bonusAdd, annualAdd: annualAdd, total: total, daily: daily, applied: applied, usedOrdinary: applied > daily };
+  }
   // 퇴직금 = 1일 평균임금 × 30 × 재직일수 ÷ 365 (근로자퇴직급여 보장법 제8조)
   function severance(avgDailyWage, serviceDays) {
     if (!(avgDailyWage > 0) || !(serviceDays > 0)) return null;
@@ -53,7 +72,7 @@
     return { baseDaily: baseDaily, raw: raw, floor: floor, cap: cap, daily: daily, days: days, total: daily * days, monthly30: daily * 30 };
   }
 
-  var api = { severance: severance, annualLeavePay: annualLeavePay, annualLeaveDays: annualLeaveDays, weeklyHolidayPay: weeklyHolidayPay, unemployment: unemployment, benefitDays: benefitDays };
+  var api = { ordinaryWage: ordinaryWage, averageWage: averageWage, severance: severance, annualLeavePay: annualLeavePay, annualLeaveDays: annualLeaveDays, weeklyHolidayPay: weeklyHolidayPay, unemployment: unemployment, benefitDays: benefitDays };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') { globalThis.NomuCalc = api; return; }
 
@@ -61,6 +80,39 @@
   function set(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
   function dateVal(id) { var el = document.getElementById(id); if (!el || !el.value) return null; var d = new Date(el.value + 'T00:00:00'); return isNaN(d) ? null : d; }
 
+  function calcOrdinary() {
+    var r = ordinaryWage(val('ord-base'), val('ord-fixed'), val('ord-bonus'), val('ord-welfare'),
+      val('ord-monthly-hours') || 209, val('ord-daily-hours') || 8);
+    if (!r) { set('ord-result', '<p class="calc-hint">기본급 등 통상임금에 해당하는 월급 구성항목을 입력해 주세요.</p>'); return; }
+    var parts = [];
+    if (val('ord-base')) parts.push('기본급 ' + won(val('ord-base')));
+    if (val('ord-fixed')) parts.push('고정수당 ' + won(val('ord-fixed')));
+    if (val('ord-bonus')) parts.push('정기상여금 월 환산 ' + won(val('ord-bonus')) + ' ÷ 12 = ' + won(r.bonusMonthly));
+    if (val('ord-welfare')) parts.push('정기 복리후생비 ' + won(val('ord-welfare')));
+    set('ord-result',
+      '<p class="calc-amount">시간급 통상임금 <strong>' + won(r.hourly) + '</strong> · 1일 통상임금 ' + won(r.daily) + '</p>' +
+      '<ul class="calc-steps">' +
+      '<li>월 통상임금: ' + parts.join(' + ') + ' = ' + won(r.monthly) + '</li>' +
+      '<li>시간급: ' + won(r.monthly) + ' ÷ ' + num(val('ord-monthly-hours') || 209) + '시간 = ' + won(r.hourly) + '</li>' +
+      '<li>1일 통상임금: ' + won(r.hourly) + ' × ' + num(val('ord-daily-hours') || 8) + '시간 = ' + won(r.daily) + ' (연장근로 1시간 가산수당은 시간급 × 1.5 = ' + won(r.hourly * 1.5) + ')</li>' +
+      '<li>항목별 통상임금 포함 여부는 명칭이 아니라 지급 조건·운용 실태로 판단합니다. 재직 조건부 정기상여금은 2024. 12. 19. 이후 산정분부터 포함될 수 있습니다.</li></ul>');
+  }
+  function calcAverage() {
+    var r = averageWage(val('avg-total3'), val('avg-days3') || 92, val('avg-bonus'), val('avg-annual'), val('avg-ordinary-daily'));
+    if (!r) { set('avg-result', '<p class="calc-hint">최근 3개월 임금 총액과 총일수를 입력해 주세요.</p>'); return; }
+    set('avg-result',
+      '<p class="calc-amount">1일 평균임금 <strong>' + won(r.applied) + '</strong></p>' +
+      '<ul class="calc-steps">' +
+      '<li>임금 총액: 최근 3개월 ' + won(val('avg-total3')) +
+        (r.bonusAdd ? ' + 상여금 가산 ' + won(val('avg-bonus')) + ' × 3/12 = ' + won(r.bonusAdd) : '') +
+        (r.annualAdd ? ' + 연차수당 가산 ' + won(val('avg-annual')) + ' × 3/12 = ' + won(r.annualAdd) : '') +
+        ' → 합계 ' + won(r.total) + '</li>' +
+      '<li>계산: ' + won(r.total) + ' ÷ ' + num(val('avg-days3') || 92) + '일 = ' + won(r.daily) + '</li>' +
+      (r.usedOrdinary
+        ? '<li>평균임금(' + won(r.daily) + ')이 1일 통상임금(' + won(val('avg-ordinary-daily')) + ')보다 적어, 통상임금을 평균임금으로 봅니다.</li>'
+        : (val('avg-ordinary-daily') ? '<li>1일 통상임금(' + won(val('avg-ordinary-daily')) + ')보다 많아 평균임금을 그대로 씁니다.</li>' : '')) +
+      '<li>상여금·연차수당을 최근 3개월 총액에 이미 넣었다면 가산 칸과 중복되지 않게 하세요.</li></ul>');
+  }
   function calcSeverance() {
     var start = dateVal('sev-start'), end = dateVal('sev-end');
     var total3 = val('sev-total3'), days3 = val('sev-days3') || 92;
@@ -119,7 +171,40 @@
       '<li>1주 소정근로일을 개근해야 발생합니다. 월 환산은 주 금액 × 365 ÷ 7 ÷ 12 근사입니다.</li></ul>');
   }
 
+  // 계산기 목록: 클릭한 계산기만 표시, 해시 딥링크(#severance 등) 지원
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-calc-tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[data-calc-panel]'));
+  function showCalc(id, scroll) {
+    var known = panels.some(function (panel) { return panel.id === id; });
+    var target = known ? id : (panels[0] && panels[0].id);
+    panels.forEach(function (panel) { panel.hidden = panel.id !== target; });
+    tabs.forEach(function (tab) {
+      var active = tab.getAttribute('data-calc-tab') === target;
+      tab.classList.toggle('calc-menu-active', active);
+      if (active) tab.setAttribute('aria-current', 'true'); else tab.removeAttribute('aria-current');
+    });
+    if (scroll) {
+      var menu = document.querySelector('.calc-menu');
+      if (menu) menu.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    return target;
+  }
+  if (tabs.length && panels.length) {
+    showCalc(location.hash.replace('#', ''), false);
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function (event) {
+        event.preventDefault();
+        var id = tab.getAttribute('data-calc-tab');
+        history.replaceState(null, '', '#' + id);
+        showCalc(id, false);
+      });
+    });
+    window.addEventListener('hashchange', function () { showCalc(location.hash.replace('#', ''), true); });
+  }
+
   var bindings = [
+    [['ord-base', 'ord-fixed', 'ord-bonus', 'ord-welfare', 'ord-monthly-hours', 'ord-daily-hours'], calcOrdinary],
+    [['avg-total3', 'avg-days3', 'avg-bonus', 'avg-annual', 'avg-ordinary-daily'], calcAverage],
     [['sev-start', 'sev-end', 'sev-avg', 'sev-total3', 'sev-days3'], calcSeverance],
     [['ann-monthly', 'ann-monthly-hours', 'ann-daily-hours', 'ann-days', 'ann-years', 'ann-months'], calcAnnual],
     [['unemp-monthly', 'unemp-hours', 'unemp-age', 'unemp-years', 'unemp-year'], calcUnemployment],
