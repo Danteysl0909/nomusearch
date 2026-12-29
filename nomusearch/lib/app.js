@@ -8,6 +8,7 @@ import { SITE, homePage, coreCasePage, qaPage, listPage, casesPage, feedbackPage
 import { TOPICS, getTopic, topicCoreItems, topicQaItems } from './topics.js';
 import { calculatorsPage, ratesPage, checklistPage } from './tools.js';
 import { INSIGHTS, getInsight, insightsPage, insightPage, insightsRss } from './insights.js';
+import { JP_CASES, getJpCase, jpHomePage, jpCasesPage, jpCasePage, comparePage, jpKoreaPage } from './japan.js';
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const staticFiles = {
@@ -60,7 +61,8 @@ function validLastmod(d) {
 function sitemap() {
   const urls = [
     { loc: '/', priority: '1.0' }, { loc: '/cases', priority: '0.8' }, { loc: '/core-qa', priority: '0.8' }, { loc: '/qa', priority: '0.8' }, { loc: '/feedback', priority: '0.4' },
-    { loc: '/topics', priority: '0.9' }, { loc: '/calculators', priority: '0.9' }, { loc: '/rates', priority: '0.9' }, { loc: '/checklist', priority: '0.8' }, { loc: '/insights', priority: '0.9' },
+    { loc: '/topics', priority: '0.9' }, { loc: '/jp', priority: '0.9' }, { loc: '/jp/cases', priority: '0.9' }, { loc: '/jp/compare', priority: '0.9' }, { loc: '/compare', priority: '0.9' }, { loc: '/jp/korea', priority: '0.9' },
+    ...JP_CASES.map(c => ({ loc: `/jp/case/${c.slug}`, lastmod: validLastmod(c.date), priority: '0.8' })), { loc: '/calculators', priority: '0.9' }, { loc: '/rates', priority: '0.9' }, { loc: '/checklist', priority: '0.8' }, { loc: '/insights', priority: '0.9' },
     ...INSIGHTS.map(i => ({ loc: `/insight/${i.slug}`, lastmod: validLastmod(i.date), priority: '0.9' })),
     ...TOPICS.map(t => ({ loc: `/topic/${t.slug}`, priority: '0.9' })),
     ...coreCases.map(c => ({ loc: `/case/${c.id}`, lastmod: validLastmod(c.date), priority: '0.9' })),
@@ -117,6 +119,17 @@ export default async function handler(req, res) {
         description: `고용노동부 노동포털 질의회시 ${qaRows.length.toLocaleString()}건 목록. 근로기준법, 임금체불, 근로시간, 해고, 연차수당 등 노동법 행정해석·질의회시를 찾아보세요.`,
         path: '/qa', heading: `고용노동부 질의회시 (${qaRows.length.toLocaleString()}건)`, items,
       }));
+    }
+    if (path === '/jp') return html(res, jpHomePage());
+    if (path === '/jp/cases') return html(res, jpCasesPage());
+    if (path === '/jp/compare') return html(res, comparePage('ja'));
+    if (path === '/compare') return html(res, comparePage('ko'));
+    if (path === '/jp/korea') return html(res, jpKoreaPage());
+    const jpCaseMatch = path.match(/^\/jp\/case\/([a-z0-9-]+)$/);
+    if (jpCaseMatch) {
+      const c = getJpCase(jpCaseMatch[1]);
+      if (!c) return html(res, notFoundPage(), 404);
+      return html(res, jpCasePage(c));
     }
     if (path === '/topics') return html(res, topicsIndexPage());
     if (path === '/calculators') return html(res, calculatorsPage());
@@ -209,7 +222,7 @@ export default async function handler(req, res) {
     if (path === '/api/health' || path === '/_health' || path === '/healthz') {
       return json(res, {
         ok: true, liveApi: liveEnabled(), qaCount: qaRows.length,
-        coreCaseCount: CORE_COUNTS.case, coreQaCount: CORE_COUNTS.qa,
+        coreCaseCount: CORE_COUNTS.case, coreQaCount: CORE_COUNTS.qa, jpCaseCount: JP_CASES.length,
       });
     }
 

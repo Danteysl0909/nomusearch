@@ -4,9 +4,9 @@ import { TOPICS } from './topics.js';
 export const SITE = {
   name: '노무서치',
   domain: 'https://nomusearch.kr',
-  title: '노무서치 — 노동법 판례 및 질의회시 검색 | 근로자와 사용자 모두를 위한 유사사례 검색',
-  description: '노동법 판례 찾기와 질의회시 검색을 한곳에서. 해고·임금체불·연차수당·직장 내 괴롭힘 등 내 상황을 입력하면 관련 판례와 고용노동부 질의회시·법령해석을 유사도 순으로 찾아 출처와 함께 제공합니다.',
-  keywords: '판례 찾기, 노동법 판례 검색, 질의회시 검색, 노무 판례, 유사사례 검색, 통상임금 판례, 해고 판례, 부당해고, 연차수당, 임금체불',
+  title: '노무서치 — 한국·일본 노동법 판례 및 질의회시 검색 | 근로자와 사용자 모두를 위한 유사사례 검색',
+  description: '한국·일본 노동법 판례 찾기와 질의회시 검색을 한곳에서. 해고·임금체불·연차수당·직장 내 괴롭힘 등 내 상황을 입력하면 관련 판례와 고용노동부 질의회시·법령해석을 유사도 순으로 찾아 출처와 함께 제공합니다.',
+  keywords: '판례 찾기, 노동법 판례 검색, 질의회시 검색, 노무 판례, 유사사례 검색, 통상임금 판례, 해고 판례, 부당해고, 연차수당, 임금체불, 일본 노동법, 한일 노동법 비교',
 };
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
@@ -19,10 +19,10 @@ export const kindClass = kind => ({
 }[kind] || 'kind-case');
 export const kindBadge = kind => `<span class="kind ${kindClass(kind)}">${esc(kind)}</span>`;
 
-export function layout({ title, description, keywords, path = '/', body, jsonLd }) {
+export function layout({ title, description, keywords, path = '/', body, jsonLd, lang = 'ko', section = 'kr', hreflang }) {
   const url = SITE.domain + path;
   return `<!DOCTYPE html>
-<html lang="ko">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,12 +32,13 @@ export function layout({ title, description, keywords, path = '/', body, jsonLd 
 <meta name="robots" content="index,follow">
 ${process.env.NAVER_SITE_VERIFICATION ? `<meta name="naver-site-verification" content="${esc(process.env.NAVER_SITE_VERIFICATION)}">` : ''}${process.env.GOOGLE_SITE_VERIFICATION ? `<meta name="google-site-verification" content="${esc(process.env.GOOGLE_SITE_VERIFICATION)}">` : ''}
 <link rel="canonical" href="${esc(url)}">
+${(hreflang || []).map(h => `<link rel="alternate" hreflang="${h.lang}" href="${SITE.domain}${h.path}">`).join('\n')}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${SITE.name}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url)}">
-<meta property="og:locale" content="ko_KR">
+<meta property="og:locale" content="${lang === 'ja' ? 'ja_JP' : 'ko_KR'}">
 <meta property="og:image" content="${SITE.domain}/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -60,24 +61,36 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </head>
 <body>
 <header class="site-header">
-  <a class="logo" href="/"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name" style="color:#c5a253">${SITE.name}</span><span class="logo-domain" style="font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1;color:#c5a253">nomusearch.kr</span></span></a>
-  <nav>${[['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/core-qa', '주요 질의회시'], ['/calculators', '노무 계산기'], ['/rates', '최저임금·요율'], ['/insights', '노무 인사이트'], ['/feedback', '개선 요청']]
-    .map(([href, label]) => `<a href="${href}"${path === href || (href === '/insights' && path.startsWith('/insight/')) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
+  <a class="logo" href="${section === 'jp' ? '/jp' : '/'}"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name" style="color:#c5a253">${SITE.name}${section === 'jp' ? '（日本）' : ''}</span><span class="logo-domain" style="font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1;color:#c5a253">nomusearch.kr</span></span></a>
+  <nav>${(section === 'jp'
+    ? [['/jp', '日本の労働判例'], ['/jp/cases', '重要判例一覧'], ['/jp/compare', '日韓比較'], ['/jp/korea', '韓国の労働法'], ['/', '노무서치(한국)']]
+    : [['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/core-qa', '주요 질의회시'], ['/calculators', '노무 계산기'], ['/rates', '최저임금·요율'], ['/insights', '노무 인사이트'], ['/jp', '노무서치(일본)'], ['/feedback', '개선 요청']])
+    .map(([href, label]) => `<a href="${href}"${path === href || (href === '/insights' && path.startsWith('/insight/')) || (href === '/jp/cases' && path.startsWith('/jp/case/')) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
 </header>
 <main>${body}</main>
 <footer>
+${section === 'jp' ? `
+  <nav class="footer-topics" aria-label="日本の労働判例と日韓比較">
+    <p class="footer-topics-title">日本の労働判例・日韓比較</p>
+    <p>${[['/jp', '日本の労働判例'], ['/jp/cases', '重要判例一覧'], ['/jp/compare', '日韓労働法比較'], ['/jp/korea', '韓国の労働法ガイド'], ['/', '노무서치(한국)']]
+      .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
+  </nav>
+  <p class="disclaimer">本サービスは公開判例等を整理した<strong>情報提供</strong>であり、法律相談ではありません。具体的な事案は弁護士・社会保険労務士等にご相談ください。</p>
+  <p>出典: 裁判所（courts.go.jp）、厚生労働省、e-Gov法令検索、法制処国家法令情報センター</p>
+` : `
   <nav class="footer-topics" aria-label="주요 키워드로 판례·질의회시 찾기">
     <p class="footer-topics-title">주요 키워드로 판례·질의회시 찾기</p>
     <p>${TOPICS.map(t => `<a href="/topic/${t.slug}">${esc(t.keyword)}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
   </nav>
   <nav class="footer-topics" aria-label="노무 도구">
     <p class="footer-topics-title">노무 도구</p>
-    <p>${[['/calculators', '통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기'], ['/rates', '2027년 최저임금·4대보험 요율'], ['/checklist', '근로계약서 체크리스트'], ['/insights', '노무 인사이트 칼럼']]
+    <p>${[['/calculators', '통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기'], ['/rates', '2027년 최저임금·4대보험 요율'], ['/checklist', '근로계약서 체크리스트'], ['/insights', '노무 인사이트 칼럼'], ['/jp', '노무서치(일본)'], ['/compare', '한일 노동법 비교']]
       .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
   </nav>
   <p class="disclaimer">본 서비스는 판례·질의회시 등 공개 자료를 검색해 제공하는 <strong>정보 도구</strong>이며, 법률 자문이 아닙니다.
   구체적인 사건 판단은 공인노무사·변호사 등 전문가와 상담하시기 바랍니다. 입력한 케이스는 저장되지 않습니다.</p>
-  <p>자료 출처: 법제처 국가법령정보센터, 고용노동부 노동포털 질의회시(공공데이터포털)</p>
+  <p>자료 출처: 법제처 국가법령정보센터, 고용노동부 노동포털 질의회시(공공데이터포털), 일본 재판소·후생노동성·e-Gov</p>
+`}
 </footer>
 <script defer src="/share.js?v=20261228-share"></script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -118,6 +131,11 @@ export function homePage(examples, counts) {
 </section>
 <section id="results" aria-live="polite"></section>
 <section class="panel topic-panel">
+  <h2>일본 노동법도 함께</h2>
+  <p>일본 핵심 노동판례와 한일 노동법 비교(해고·연차·최저임금·퇴직금·근로시간)를 일본어 페이지로 제공합니다.</p>
+  <div class="topic-links"><a class="chip" href="/jp">노무서치(일본)</a><a class="chip" href="/compare">한일 노동법 비교</a><a class="chip" href="/jp/cases">일본 핵심판례</a></div>
+</section>
+<section class="panel topic-panel">
   <h2>주요 키워드로 판례 찾기</h2>
   <p>자주 찾는 노동법 쟁점별로 핵심 판례와 고용노동부 질의회시를 모아 두었습니다.</p>
   <div class="topic-links">${TOPICS.map(t =>
@@ -126,7 +144,7 @@ export function homePage(examples, counts) {
 <script>window.__EXAMPLES__=${JSON.stringify(examples.map(e => e.text))};</script>
 <script src="/app.js?v=20261228-share" defer></script>`;
   return layout({
-    title: SITE.title, description: SITE.description, path: '/', body,
+    title: SITE.title, description: SITE.description, path: '/', body, hreflang: [{ lang: 'ko', path: '/' }, { lang: 'ja', path: '/jp' }],
     jsonLd: {
       '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.domain,
       description: SITE.description, inLanguage: 'ko-KR',
