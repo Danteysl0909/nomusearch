@@ -16,6 +16,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
 export const kindClass = kind => ({
   '판례': 'kind-case', '질의회시': 'kind-qa',
   '행정규칙': 'kind-rule', '법령해석': 'kind-interp',
+  '判例': 'kind-case', '行政解釈': 'kind-qa', '行政規則': 'kind-rule', '法令解釈': 'kind-interp',
 }[kind] || 'kind-case');
 export const kindBadge = kind => `<span class="kind ${kindClass(kind)}">${esc(kind)}</span>`;
 
@@ -34,7 +35,7 @@ ${process.env.NAVER_SITE_VERIFICATION ? `<meta name="naver-site-verification" co
 <link rel="canonical" href="${esc(url)}">
 ${(hreflang || []).map(h => `<link rel="alternate" hreflang="${h.lang}" href="${SITE.domain}${h.path}">`).join('\n')}
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="${SITE.name}">
+<meta property="og:site_name" content="${lang === 'ja' ? 'ノムサーチ' : SITE.name}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url)}">
@@ -42,7 +43,7 @@ ${(hreflang || []).map(h => `<link rel="alternate" hreflang="${h.lang}" href="${
 <meta property="og:image" content="${SITE.domain}/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
-<meta property="og:image:alt" content="${SITE.name} 로고">
+<meta property="og:image:alt" content="${lang === 'ja' ? 'ノムサーチ ロゴ' : `${SITE.name} 로고`}">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0e1e3a">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
@@ -52,7 +53,7 @@ ${(hreflang || []).map(h => `<link rel="alternate" hreflang="${h.lang}" href="${
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="alternate" type="application/rss+xml" title="노무 인사이트 RSS" href="/insights.xml">
+<link rel="alternate" type="application/rss+xml" title="${lang === 'ja' ? 'ノムインサイト RSS' : '노무 인사이트 RSS'}" href="/insights.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
@@ -61,7 +62,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </head>
 <body>
 <header class="site-header">
-  <a class="logo" href="${section === 'jp' ? '/jp' : '/'}"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name" style="color:#c5a253">${SITE.name}${section === 'jp' ? '（日本）' : ''}</span><span class="logo-domain" style="font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1;color:#c5a253">nomusearch.kr</span></span></a>
+  <a class="logo" href="${section === 'jp' ? '/jp' : '/'}"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name" style="color:#c5a253">${section === 'jp' ? 'ノムサーチ（日本）' : SITE.name}</span><span class="logo-domain" style="font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1;color:#c5a253">nomusearch.kr</span></span></a>
   <nav>${(section === 'jp'
     ? [['/jp', '日本の労働判例'], ['/jp/cases', '重要判例一覧'], ['/jp/compare', '日韓比較'], ['/jp/korea', '韓国の労働法'], ['/', '노무서치(한국)']]
     : [['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/core-qa', '주요 질의회시'], ['/calculators', '노무 계산기'], ['/rates', '최저임금·요율'], ['/insights', '노무 인사이트'], ['/jp', '노무서치(일본)'], ['/feedback', '개선 요청']])
@@ -107,10 +108,10 @@ export const pageHead = (titleHtml, descHtml) => `
 
 
 // 공유 바: 링크 복사 + 앱 공유(Web Share). 검색 결과·상세·토픽 페이지 공통.
-export const shareBar = (path, title, text = '') => `
+export const shareBar = (path, title, text = '', lang = 'ko') => `
 <div class="share-bar">
-  <button type="button" class="chip share-btn" data-share-copy data-share-url="${esc(SITE.domain + path)}">링크 복사</button>
-  <button type="button" class="chip share-btn" data-share-native data-share-url="${esc(SITE.domain + path)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}">공유하기</button>
+  <button type="button" class="chip share-btn" data-share-copy data-share-url="${esc(SITE.domain + path)}">${lang === 'ja' ? 'リンクをコピー' : '링크 복사'}</button>
+  <button type="button" class="chip share-btn" data-share-native data-share-url="${esc(SITE.domain + path)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}">${lang === 'ja' ? '共有する' : '공유하기'}</button>
 </div>`;
 
 export function homePage(examples, counts) {

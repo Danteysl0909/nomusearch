@@ -23,19 +23,19 @@ export function jpHomePage() {
     <li><a href="/jp/cases">日本の重要労働判例（${JP_CASES.length}件）</a> <span>最高裁判所の主要判決を分野別に</span></li>
     <li><a href="/jp/compare">日韓労働法比較</a> <span>解雇・年次有給休暇・最低賃金・退職金・労働時間</span></li>
     <li><a href="/jp/korea">韓国の労働法ガイド</a> <span>韓国で働く・韓国法人を運営する方へ</span></li>
-    <li><a href="/">ノムサーチ（韓国）</a> <span>韓国の判例・行政解釈（질의회시）検索</span></li>
+    <li><a href="/">ノムサーチ（韓国）</a> <span>韓国の判例・行政解釈検索</span></li>
   </ul>
   <h2>最近の重要判例</h2>
   <ul class="index-list">${JP_CASES.slice(0, 5).map(c =>
-    `<li>${kindBadge('판례')} <a href="/jp/case/${esc(c.slug)}">${esc(c.nameJa)} — ${esc(c.titleJa)}</a> <span>${esc(c.date)}</span></li>`).join('')}</ul>
+    `<li>${kindBadge('判例')} <a href="/jp/case/${esc(c.slug)}">${esc(c.nameJa)} — ${esc(c.titleJa)}</a> <span>${esc(c.date)}</span></li>`).join('')}</ul>
   <p class="check">本ページは公開判例を整理した情報提供であり、法律相談ではありません。具体的な事案は弁護士・社会保険労務士等にご相談ください。判例原文は裁判所の裁判例検索で事件名から確認できます。</p>
   </section>`;
   return ja({
-    title: `日本の労働判例・日韓労働法比較 | ${SITE.name}（日本）`,
+    title: `日本の労働判例・日韓労働法比較 | ノムサーチ（日本）`,
     description: '日本の重要労働判例を事案・判旨・実務チェックポイントで整理。解雇、就業規則、配転、労働時間、同一労働同一賃金、日韓労働法比較、韓国の労働法ガイド。',
     keywords: '労働判例, 解雇, 就業規則 不利益変更, 同一労働同一賃金, 日韓 労働法 比較, 韓国 労働法',
     path: '/jp', body, hreflang: [{ lang: 'ko', path: '/' }, { lang: 'ja', path: '/jp' }],
-    jsonLd: { '@context': 'https://schema.org', '@type': 'WebSite', name: `${SITE.name}（日本）`, url: `${SITE.domain}/jp`, inLanguage: 'ja-JP', description: '日本の労働判例と日韓労働法比較' },
+    jsonLd: { '@context': 'https://schema.org', '@type': 'WebSite', name: `ノムサーチ（日本）`, url: `${SITE.domain}/jp`, inLanguage: 'ja-JP', description: '日本の労働判例と日韓労働法比較' },
   });
 }
 
@@ -47,10 +47,10 @@ export function jpCasesPage() {
   <section class="panel detail">
   ${jpCrumb}
   ${fields.map(f => `<h2>${esc(f)}</h2><ul class="index-list">${JP_CASES.filter(c => c.fieldJa === f).map(c =>
-    `<li>${kindBadge('판례')} <a href="/jp/case/${esc(c.slug)}">${esc(c.nameJa)} — ${esc(c.titleJa)}</a> <span>${esc(c.courtJa)} ${esc(c.date)}</span></li>`).join('')}</ul>`).join('')}
+    `<li>${kindBadge('判例')} <a href="/jp/case/${esc(c.slug)}">${esc(c.nameJa)} — ${esc(c.titleJa)}</a> <span>${esc(c.courtJa)} ${esc(c.date)}</span></li>`).join('')}</ul>`).join('')}
   </section>`;
   return ja({
-    title: `日本の重要労働判例一覧 | ${SITE.name}（日本）`,
+    title: `日本の重要労働判例一覧 | ノムサーチ（日本）`,
     description: '日本食塩製造事件、高知放送事件、電通事件、ハマキョウレックス事件など、日本の重要労働判例を分野別に整理した一覧。',
     keywords: '労働判例 一覧, 日本食塩製造事件, 電通事件, ハマキョウレックス事件, 解雇 判例',
     path: '/jp/cases', body,
@@ -64,7 +64,7 @@ export function jpCasePage(c) {
     `<p class="page-lead">${esc(c.courtJa)} ${esc(c.date)}判決・${esc(c.fieldJa)}</p>`)}
   <section class="panel detail">
   <p class="crumb"><a href="/jp">ノムサーチ（日本）</a> › <a href="/jp/cases">日本の重要労働判例</a> › ${esc(c.fieldJa)}</p>
-  ${shareBar(`/jp/case/${c.slug}`, `${c.nameJa} | ${SITE.name}（日本）`, c.titleJa)}
+  ${shareBar(`/jp/case/${c.slug}`, `${c.nameJa} | ノムサーチ（日本）`, c.titleJa, 'ja')}
   <h2>事案の概要</h2><p>${esc(c.factsJa)}</p>
   <h2>判旨</h2><p>${esc(c.holdingJa)}</p>
   <h2>実務チェックポイント</h2><p class="check">${esc(c.checkJa)}</p>
@@ -74,11 +74,11 @@ export function jpCasePage(c) {
   <p><a href="/jp/cases">← 日本の重要労働判例一覧へ</a> · <a href="/jp/compare">日韓労働法比較</a></p>
   </section>`;
   return ja({
-    title: `${c.nameJa} — ${c.titleJa} | ${SITE.name}（日本）`,
+    title: `${c.nameJa} — ${c.titleJa} | ノムサーチ（日本）`,
     description: `${c.nameJa}（${c.courtJa} ${c.date}）の事案・判旨・実務チェックポイント。${c.holdingJa.slice(0, 90)}`,
     keywords: `${c.nameJa}, ${c.fieldJa}, 労働判例, ${c.titleJa}`,
     path: `/jp/case/${c.slug}`, body,
-    jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: `${c.nameJa} — ${c.titleJa}`, datePublished: c.date, inLanguage: 'ja-JP', author: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: `${SITE.domain}/jp/case/${c.slug}` },
+    jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: `${c.nameJa} — ${c.titleJa}`, datePublished: c.date, inLanguage: 'ja-JP', author: { '@type': 'Organization', name: 'ノムサーチ' }, mainEntityOfPage: `${SITE.domain}/jp/case/${c.slug}` },
   });
 }
 
@@ -105,7 +105,7 @@ export function comparePage(lang = 'ko') {
       : `<p class="page-lead">해고·연차·최저임금·퇴직금·근로시간을 한국과 일본으로 비교합니다.</p><p>제도의 뼈대는 비슷하지만 숫자와 절차가 다릅니다. 출처는 공식 정보만 사용합니다.</p>`)}
   <section class="panel detail">
   ${isJa ? jpCrumb : ''}
-  ${shareBar(isJa ? '/jp/compare' : '/compare', isJa ? `日韓労働法比較 | ${SITE.name}` : `한일 노동법 비교 | ${SITE.name}`)}
+  ${shareBar(isJa ? '/jp/compare' : '/compare', isJa ? '日韓労働法比較 | ノムサーチ' : `한일 노동법 비교 | ${SITE.name}`, '', isJa ? 'ja' : 'ko')}
   <div class="table-wrap"><table class="rate-table">
     <thead><tr><th>${isJa ? '項目' : '항목'}</th><th>${isJa ? '韓国' : '한국'}</th><th>${isJa ? '日本' : '일본'}</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
@@ -116,12 +116,12 @@ export function comparePage(lang = 'ko') {
   <p>${isJa ? '<a href="/jp/cases">日本の重要労働判例</a> · <a href="/jp/korea">韓国の労働法ガイド</a>' : '<a href="/jp">노무서치(일본)</a> · <a href="/cases">한국 핵심판례</a>'}</p>
   </section>`;
   const opts = {
-    title: isJa ? `日韓労働法比較 — 解雇・年休・最低賃金・退職金・労働時間 | ${SITE.name}` : `한일 노동법 비교 — 해고·연차·최저임금·퇴직금·근로시간 | ${SITE.name}`,
+    title: isJa ? '日韓労働法比較 — 解雇・年休・最低賃金・退職金・労働時間 | ノムサーチ' : `한일 노동법 비교 — 해고·연차·최저임금·퇴직금·근로시간 | ${SITE.name}`,
     description: isJa ? '韓国と日本の解雇、年次有給休暇、最低賃金、退職金、労働時間を公式出典で比較。' : '한국과 일본의 해고, 연차휴가, 최저임금, 퇴직금, 근로시간을 공식 출처로 비교합니다.',
     keywords: isJa ? '日韓 労働法 比較, 韓国 解雇, 韓国 退職金, 最低賃金' : '한일 노동법 비교, 일본 해고, 일본 연차, 일본 최저임금, 일본 퇴직금',
     path: isJa ? '/jp/compare' : '/compare', body,
     hreflang: [{ lang: 'ko', path: '/compare' }, { lang: 'ja', path: '/jp/compare' }],
-    jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: isJa ? '日韓労働法比較' : '한일 노동법 비교', inLanguage: isJa ? 'ja-JP' : 'ko-KR', author: { '@type': 'Organization', name: SITE.name } },
+    jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: isJa ? '日韓労働法比較' : '한일 노동법 비교', inLanguage: isJa ? 'ja-JP' : 'ko-KR', author: { '@type': 'Organization', name: isJa ? 'ノムサーチ' : SITE.name } },
   };
   return isJa ? ja(opts) : layout(opts);
 }
@@ -132,7 +132,7 @@ export function jpKoreaPage() {
   <p>韓国の労働法は勤労基準法を中心に、解雇制限・年次有給休暇・退職金などが法定で定められています。日本との違いを押さえると実務の見通しが立ちます。</p>`)}
   <section class="panel detail">
   ${jpCrumb}
-  ${shareBar('/jp/korea', `韓国の労働法ガイド | ${SITE.name}（日本）`)}
+  ${shareBar('/jp/korea', '韓国の労働法ガイド | ノムサーチ（日本）', '', 'ja')}
   <h2>まず押さえる5点</h2>
   <ul class="index-list">
     <li><strong>解雇</strong> <span>正当な理由のない解雇は禁止（勤労基準法23条）。経営上の解雇には厳格な要件と50日前の協議が必要で、解雇予告は30日または予告手当。</span></li>
@@ -152,10 +152,10 @@ export function jpKoreaPage() {
   <p class="check">本ガイドは一般的な情報提供であり、韓国の法律相談ではありません。具体的な事案は韓国の公認労務士・弁護士にご相談ください。</p>
   </section>`;
   return ja({
-    title: `韓国の労働法ガイド — 解雇・年休・最低賃金・退職金 | ${SITE.name}（日本）`,
+    title: `韓国の労働法ガイド — 解雇・年休・最低賃金・退職金 | ノムサーチ（日本）`,
     description: '韓国の労働法の入口。解雇制限、年次有給休暇15〜25日、最低賃金、法定退職金、週52時間上限を日本語で整理し、韓国の判例検索へつなぎます。',
     keywords: '韓国 労働法, 韓国 解雇, 韓国 退職金, 韓国 最低賃金, 韓国 年次有給休暇',
     path: '/jp/korea', body,
-    jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: '韓国の労働法ガイド', inLanguage: 'ja-JP', author: { '@type': 'Organization', name: SITE.name } },
+    jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: '韓国の労働法ガイド', inLanguage: 'ja-JP', author: { '@type': 'Organization', name: 'ノムサーチ' } },
   });
 }
