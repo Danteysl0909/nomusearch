@@ -14,7 +14,7 @@
     const url = shareUrl(btn);
     try {
       await navigator.clipboard.writeText(url);
-      flash(btn, '링크가 복사됐습니다');
+      flash(btn, document.documentElement.lang === 'ja' ? 'リンクをコピーしました' : '링크가 복사됐습니다');
     } catch {
       // 클립보드 API가 막힌 환경(비보안 컨텍스트 등) 폴백
       const ta = document.createElement('textarea');
@@ -25,7 +25,7 @@
       ta.select();
       try {
         document.execCommand('copy');
-        flash(btn, '링크가 복사됐습니다');
+        flash(btn, document.documentElement.lang === 'ja' ? 'リンクをコピーしました' : '링크가 복사됐습니다');
       } catch {
         prompt('아래 링크를 복사해 주세요.', url);
       }
