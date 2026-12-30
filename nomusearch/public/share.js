@@ -10,6 +10,10 @@
     vi: ['Đã sao chép liên kết', 'Sao chép liên kết này:'],
     zh: ['链接已复制', '复制此链接：'],
     th: ['คัดลอกลิงก์แล้ว', 'คัดลอกลิงก์นี้:'],
+    id: ['Tautan disalin', 'Salin tautan ini:'],
+    uz: ['Havola nusxalandi', 'Ushbu havolani nusxalang:'],
+    ne: ['लिङ्क कपी भयो', 'यो लिङ्क कपी गर्नुहोस्:'],
+    km: ['បានចម្លងតំណហើយ', 'ចម្លងតំណនេះ៖'],
     ko: ['링크가 복사됐습니다', '아래 링크를 복사해 주세요.'],
   };
   const msg = i => (MSG[document.documentElement.lang] || MSG.ko)[i];

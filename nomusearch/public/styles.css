@@ -262,3 +262,11 @@ html[lang="th"] h1, html[lang="th"] h2, html[lang="th"] h3, html[lang="th"] p,
 html[lang="th"] a, html[lang="th"] li, html[lang="th"] span, html[lang="th"] strong { word-break:normal; overflow-wrap:break-word; }
 .lang-switch { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
 .lang-switch .chip[aria-current="true"] { background:var(--gold-soft); border-color:var(--gold); color:var(--gold-dark); font-weight:700; }
+
+html[lang="id"], html[lang="uz"] { --sans:"Noto Sans","Noto Sans KR","Segoe UI",Arial,sans-serif; }
+html[lang="ne"] { --sans:"Noto Sans Devanagari","Noto Sans KR",Arial,sans-serif; }
+html[lang="km"] { --sans:"Noto Sans Khmer","Noto Sans KR",Arial,sans-serif; }
+html[lang="ne"] h1, html[lang="ne"] h2, html[lang="ne"] h3, html[lang="ne"] p,
+html[lang="ne"] a, html[lang="ne"] li, html[lang="ne"] span, html[lang="ne"] strong,
+html[lang="km"] h1, html[lang="km"] h2, html[lang="km"] h3, html[lang="km"] p,
+html[lang="km"] a, html[lang="km"] li, html[lang="km"] span, html[lang="km"] strong { word-break:normal; overflow-wrap:break-word; }
