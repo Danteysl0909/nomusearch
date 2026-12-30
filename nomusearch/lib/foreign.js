@@ -1,7 +1,10 @@
-// 외국인 근로자 노동법 가이드 (English MVP) — /foreign-workers
-// 구조: 언어별 데이터 객체(FOREIGN.en)로 분리해 베트남어·중국어 추가 시 같은 템플릿 재사용.
+// 외국인 근로자 노동법 가이드 — /foreign-workers (en), /vi, /zh, /th
+// 구조: 언어별 데이터 객체(FOREIGN[lang]) + 공통 템플릿. 번역 데이터는 foreign-{vi,zh,th}.js.
 // 출처는 공식만: 고용노동부(moel.go.kr), 노동포털(labor.moel.go.kr), 법제처(law.go.kr).
 import { SITE, layout, pageHead, shareBar, esc } from './render.js';
+import { VI } from './foreign-vi.js';
+import { ZH } from './foreign-zh.js';
+import { TH } from './foreign-th.js';
 
 const SRC = {
   moelEn: 'https://www.moel.go.kr/english/main.do',
@@ -15,6 +18,20 @@ export const FOREIGN = {
     lang: 'en',
     base: '/foreign-workers',
     brand: 'Korea Labor Law Guide',
+    hubTitle: 'Korea Labor Law for Foreign Workers',
+    hubLead: 'Unpaid wages, dismissal, annual leave, overtime, severance — your rights at work in Korea, in plain English.',
+    hubIntro: 'Foreign workers in Korea are protected by the same Labor Standards Act as Korean workers. Start with the topic you need, then use the official complaint route (1350) if your employer does not fix the problem.',
+    topicsLabel: 'Topics',
+    needHelpTitle: 'Need help now?',
+    needHelp: 'Call 1350 — the Ministry of Employment and Labor counseling center, with interpretation support for foreign workers. Immigration questions: 1345. Emergency: 112.',
+    sourcesTitle: 'Official sources',
+    sourceLabels: ['Ministry of Employment and Labor (English)', 'Labor Portal — complaints and counseling', 'Korean laws in English (KLRI)', 'Labor Standards Act (근로기준법, Korean original)'],
+    disclaimer: 'This guide is general information only, not legal advice. Rules can differ by workplace size, visa type, and your contract. For your specific case, call the Ministry of Employment and Labor counseling center at 1350 or consult a licensed labor attorney (공인노무사) or lawyer.',
+    otherTopics: 'Other topics',
+    needHelpNow: 'Need help now? Call 1350 for free labor counseling with interpretation support, or file a complaint through the Labor Portal.',
+    seoTitle: 'Korea Labor Law for Foreign Workers — Wages, Dismissal, Leave, Severance',
+    seoDesc: 'Plain-English guide to Korean labor law for foreign workers: unpaid wages, unfair dismissal, annual leave, overtime pay, severance pay, workplace harassment, and how to file a complaint through 1350 and the Labor Portal.',
+    seoKeywords: 'Korea labor law foreign workers, unpaid wages Korea, unfair dismissal Korea, annual leave Korea, overtime pay Korea, severance pay Korea, 1350 labor counseling',
     topics: [
       {
         slug: 'unpaid-wages',
@@ -111,73 +128,92 @@ export const FOREIGN = {
   },
 };
 
-const DISCLAIMER_EN = `<p class="disclaimer">This guide is <strong>general information only, not legal advice</strong>. Rules can differ by workplace size, visa type, and your contract. For your specific case, call the Ministry of Employment and Labor counseling center at <strong>1350</strong> or consult a licensed labor attorney (공인노무사) or lawyer.</p>`;
+FOREIGN.vi = VI;
+FOREIGN.zh = ZH;
+FOREIGN.th = TH;
+export const FOREIGN_LANG_CODES = ['en', 'vi', 'zh', 'th'];
+const LANG_LABELS = { en: 'English', vi: 'Tiếng Việt', zh: '中文', th: 'ไทย' };
+const baseOf = lang => FOREIGN[lang].base;
+const pathOf = (lang, slug) => slug ? `${baseOf(lang)}/${slug}` : baseOf(lang);
+const hreflangs = slug => [
+  ...FOREIGN_LANG_CODES.map(l => ({ lang: l, path: pathOf(l, slug) })),
+  { lang: 'x-default', path: pathOf('en', slug) },
+];
 
-const sourcesEn = `<h2>Official sources</h2>
+const langSwitcher = (current, slug) => `<nav class="lang-switch" aria-label="Language">${
+  FOREIGN_LANG_CODES.map(l =>
+    `<a class="chip" href="${pathOf(l, slug)}" hreflang="${l}" lang="${l}"${l === current ? ' aria-current="true"' : ''}>${LANG_LABELS[l]}</a>`).join('')
+}</nav>`;
+
+const sourcesBlock = f => `<h2>${esc(f.sourcesTitle)}</h2>
   <ul class="index-list">
-    <li><a href="${SRC.moelEn}" rel="noopener" target="_blank">Ministry of Employment and Labor (English)</a> <span>moel.go.kr</span></li>
-    <li><a href="${SRC.laborPortal}" rel="noopener" target="_blank">Labor Portal — complaints and counseling</a> <span>labor.moel.go.kr</span></li>
-    <li><a href="${SRC.lawEn}" rel="noopener" target="_blank">Korean laws in English (KLRI)</a> <span>elaw.klri.re.kr</span></li>
-    <li><a href="${SRC.lsa}" rel="noopener" target="_blank">Labor Standards Act (근로기준법, Korean original)</a> <span>law.go.kr</span></li>
+    <li><a href="${SRC.moelEn}" rel="noopener" target="_blank">${esc(f.sourceLabels[0])}</a> <span>moel.go.kr</span></li>
+    <li><a href="${SRC.laborPortal}" rel="noopener" target="_blank">${esc(f.sourceLabels[1])}</a> <span>labor.moel.go.kr</span></li>
+    <li><a href="${SRC.lawEn}" rel="noopener" target="_blank">${esc(f.sourceLabels[2])}</a> <span>elaw.klri.re.kr</span></li>
+    <li><a href="${SRC.lsa}" rel="noopener" target="_blank">${esc(f.sourceLabels[3])}</a> <span>law.go.kr</span></li>
   </ul>`;
 
-export function foreignHubPage() {
-  const f = FOREIGN.en;
-  const body = `${pageHead('Korea Labor Law for Foreign Workers',
-    `<p class="page-lead">Unpaid wages, dismissal, annual leave, overtime, severance — your rights at work in Korea, in plain English.</p>
-  <p>Foreign workers in Korea are protected by the same Labor Standards Act as Korean workers. Start with the topic you need, then use the official complaint route (1350) if your employer does not fix the problem.</p>`)}
+export function foreignHubPage(lang = 'en') {
+  const f = FOREIGN[lang];
+  if (!f) return null;
+  const body = `${pageHead(esc(f.hubTitle),
+    `<p class="page-lead">${esc(f.hubLead)}</p>
+  <p>${esc(f.hubIntro)}</p>`)}
   <section class="panel detail">
-  ${shareBar(f.base, 'Korea Labor Law for Foreign Workers', 'Your rights at work in Korea: unpaid wages, dismissal, annual leave, overtime, severance, harassment, and how to file a complaint (1350).', 'en')}
-  <h2>Topics</h2>
+  ${langSwitcher(lang)}
+  ${shareBar(f.base, f.hubTitle, f.hubLead, lang)}
+  <h2>${esc(f.topicsLabel)}</h2>
   <ul class="index-list">${f.topics.map(t =>
     `<li><a href="${f.base}/${t.slug}">${esc(t.title)}</a> <span>${esc(t.lead)}</span></li>`).join('')}</ul>
-  <h2>Need help now?</h2>
-  <p class="check">Call <strong>1350</strong> — the Ministry of Employment and Labor counseling center, with interpretation support for foreign workers. Immigration questions: <strong>1345</strong>. Emergency: <strong>112</strong>.</p>
-  ${sourcesEn}
-  ${DISCLAIMER_EN}
+  <h2>${esc(f.needHelpTitle)}</h2>
+  <p class="check">${esc(f.needHelp)}</p>
+  ${sourcesBlock(f)}
+  <p class="disclaimer">${esc(f.disclaimer)}</p>
   </section>`;
   return layout({
-    title: 'Korea Labor Law for Foreign Workers — Wages, Dismissal, Leave, Severance',
-    description: 'Plain-English guide to Korean labor law for foreign workers: unpaid wages, unfair dismissal, annual leave, overtime pay, severance pay, workplace harassment, and how to file a complaint through 1350 and the Labor Portal.',
-    keywords: 'Korea labor law foreign workers, unpaid wages Korea, unfair dismissal Korea, annual leave Korea, overtime pay Korea, severance pay Korea, 1350 labor counseling',
-    path: f.base, body, lang: 'en', section: 'en',
-    hreflang: [{ lang: 'en', path: f.base }, { lang: 'ko', path: '/' }, { lang: 'x-default', path: f.base }],
+    title: f.seoTitle,
+    description: f.seoDesc,
+    keywords: f.seoKeywords,
+    path: f.base, body, lang, section: lang,
+    hreflang: hreflangs(),
     jsonLd: {
       '@context': 'https://schema.org', '@type': 'CollectionPage',
-      name: 'Korea Labor Law for Foreign Workers', url: `${SITE.domain}${f.base}`, inLanguage: 'en',
-      description: 'Plain-English guide to Korean labor law for foreign workers.',
+      name: f.hubTitle, url: `${SITE.domain}${f.base}`, inLanguage: lang,
+      description: f.seoDesc,
       isPartOf: { '@type': 'WebSite', name: 'NomuSearch', url: SITE.domain },
     },
   });
 }
 
-export function foreignTopicPage(slug) {
-  const f = FOREIGN.en;
+export function foreignTopicPage(slug, lang = 'en') {
+  const f = FOREIGN[lang];
+  if (!f) return null;
   const t = f.topics.find(x => x.slug === slug);
   if (!t) return null;
   const others = f.topics.filter(x => x.slug !== slug);
   const body = `${pageHead(esc(t.title),
     `<p class="page-lead">${esc(t.lead)}</p>`)}
   <section class="panel detail">
-  <p class="crumb"><a href="${f.base}">Korea Labor Law for Foreign Workers</a></p>
-  ${shareBar(`${f.base}/${t.slug}`, t.title, t.lead, 'en')}
+  ${langSwitcher(lang, slug)}
+  <p class="crumb"><a href="${f.base}">${esc(f.hubTitle)}</a></p>
+  ${shareBar(`${f.base}/${t.slug}`, t.title, t.lead, lang)}
   ${t.points.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}
-  <p class="check">Need help now? Call <strong>1350</strong> for free labor counseling with interpretation support, or file a complaint through the <a href="${SRC.laborPortal}" rel="noopener" target="_blank">Labor Portal</a>.</p>
-  ${sourcesEn}
-  <h2>Other topics</h2>
+  <p class="check">${esc(f.needHelpNow)} <a href="${SRC.laborPortal}" rel="noopener" target="_blank">labor.moel.go.kr</a></p>
+  ${sourcesBlock(f)}
+  <h2>${esc(f.otherTopics)}</h2>
   <div class="topic-links">${others.map(o =>
-    `<a class="chip" href="${f.base}/${o.slug}">${esc(o.title.split(':')[0])}</a>`).join('')}</div>
-  ${DISCLAIMER_EN}
+    `<a class="chip" href="${f.base}/${o.slug}">${esc(o.title.split(':')[0].split('：')[0])}</a>`).join('')}</div>
+  <p class="disclaimer">${esc(f.disclaimer)}</p>
   </section>`;
   return layout({
-    title: `${t.title} | Korea Labor Law Guide`,
+    title: `${t.title} | ${f.brand}`,
     description: t.lead,
-    keywords: `${t.keyword}, Korea labor law, foreign workers Korea`,
-    path: `${f.base}/${t.slug}`, body, lang: 'en', section: 'en',
-    hreflang: [{ lang: 'en', path: `${f.base}/${t.slug}` }, { lang: 'x-default', path: `${f.base}/${t.slug}` }],
+    keywords: t.keyword,
+    path: `${f.base}/${t.slug}`, body, lang, section: lang,
+    hreflang: hreflangs(slug),
     jsonLd: {
       '@context': 'https://schema.org', '@type': 'Article', headline: t.title,
-      description: t.lead, inLanguage: 'en',
+      description: t.lead, inLanguage: lang,
       author: { '@type': 'Organization', name: 'NomuSearch' },
       isPartOf: { '@type': 'WebSite', name: 'NomuSearch', url: SITE.domain },
     },
