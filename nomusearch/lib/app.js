@@ -7,7 +7,7 @@ import { searchLive, liveEnabled } from './lawapi.js';
 import { SITE, homePage, coreCasePage, qaPage, listPage, casesPage, feedbackPage, topicPage, topicsIndexPage, notFoundPage, FEEDBACK_CATEGORIES, esc } from './render.js';
 import { TOPICS, getTopic, topicCoreItems, topicQaItems } from './topics.js';
 import { calculatorsPage, ratesPage, checklistPage } from './tools.js';
-import { salaryPage } from './salary.js';
+import { salaryPage, salaryBracketPage, SALARY_BRACKETS } from './salary.js';
 import { foreignHubPage, foreignTopicPage, FOREIGN_SLUGS, FOREIGN_LANG_CODES } from './foreign.js';
 import { INSIGHTS, getInsight, insightsPage, insightPage, insightsRss } from './insights.js';
 import { JP_CASES, getJpCase, jpHomePage, jpCasesPage, jpCasePage, comparePage, jpKoreaPage } from './japan.js';
@@ -65,7 +65,8 @@ function sitemap() {
   const urls = [
     { loc: '/', priority: '1.0' }, { loc: '/cases', priority: '0.8' }, { loc: '/core-qa', priority: '0.8' }, { loc: '/qa', priority: '0.8' }, { loc: '/feedback', priority: '0.4' },
     { loc: '/topics', priority: '0.9' }, { loc: '/jp', priority: '0.9' }, { loc: '/jp/cases', priority: '0.9' }, { loc: '/jp/compare', priority: '0.9' }, { loc: '/compare', priority: '0.9' }, { loc: '/jp/korea', priority: '0.9' },
-    ...JP_CASES.map(c => ({ loc: `/jp/case/${c.slug}`, lastmod: validLastmod(c.date), priority: '0.8' })), { loc: '/calculators', priority: '0.9' }, { loc: '/salary', priority: '0.9' }, { loc: '/foreign-workers', priority: '0.9' },
+    ...JP_CASES.map(c => ({ loc: `/jp/case/${c.slug}`, lastmod: validLastmod(c.date), priority: '0.8' })), { loc: '/calculators', priority: '0.9' }, { loc: '/salary', priority: '0.9' },
+    ...SALARY_BRACKETS.map(n => ({ loc: `/salary/${n}`, priority: '0.8' })), { loc: '/foreign-workers', priority: '0.9' },
     ...FOREIGN_SLUGS.map(slug => ({ loc: `/foreign-workers/${slug}`, priority: '0.8' })),
     ...FOREIGN_LANG_CODES.filter(l => l !== 'en').flatMap(l => [
       { loc: `/foreign-workers/${l}`, priority: '0.9' },
@@ -142,8 +143,14 @@ export default async function handler(req, res) {
     if (path === '/topics') return html(res, topicsIndexPage());
     if (path === '/calculators') return html(res, calculatorsPage());
     if (path === '/salary') return html(res, salaryPage());
+    const salaryBracketMatch = path.match(/^\/salary\/(\d+)$/);
+    if (salaryBracketMatch) {
+      const page = salaryBracketPage(Number(salaryBracketMatch[1]));
+      if (!page) return html(res, notFoundPage(), 404);
+      return html(res, page);
+    }
     if (path === '/foreign-workers') return html(res, foreignHubPage('en'));
-    const foreignLangMatch = path.match(/^\/foreign-workers\/(vi|zh|th)(?:\/([a-z0-9-]+))?$/);
+    const foreignLangMatch = path.match(/^\/foreign-workers\/(vi|zh|th|id|uz|ne|km)(?:\/([a-z0-9-]+))?$/);
     if (foreignLangMatch) {
       const page = foreignLangMatch[2]
         ? foreignTopicPage(foreignLangMatch[2], foreignLangMatch[1])

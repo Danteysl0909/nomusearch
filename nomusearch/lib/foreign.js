@@ -1,16 +1,22 @@
-// 외국인 근로자 노동법 가이드 — /foreign-workers (en), /vi, /zh, /th
-// 구조: 언어별 데이터 객체(FOREIGN[lang]) + 공통 템플릿. 번역 데이터는 foreign-{vi,zh,th}.js.
+// 외국인 근로자 노동법 가이드 — /foreign-workers (en), /vi, /zh, /th, /id, /uz, /ne, /km
+// 구조: 언어별 데이터 객체(FOREIGN[lang]) + 공통 템플릿. 번역 데이터는 foreign-{vi,zh,th,id,uz,ne,km}.js.
 // 출처는 공식만: 고용노동부(moel.go.kr), 노동포털(labor.moel.go.kr), 법제처(law.go.kr).
 import { SITE, layout, pageHead, shareBar, esc } from './render.js';
 import { VI } from './foreign-vi.js';
 import { ZH } from './foreign-zh.js';
 import { TH } from './foreign-th.js';
+import { ID } from './foreign-id.js';
+import { UZ } from './foreign-uz.js';
+import { NE } from './foreign-ne.js';
+import { KM } from './foreign-km.js';
 
 const SRC = {
   moelEn: 'https://www.moel.go.kr/english/main.do',
   laborPortal: 'https://labor.moel.go.kr',
   lawEn: 'https://elaw.klri.re.kr/eng_service/main.do', // 한국법령정보원(KLRI) 공식 영문 법령
   lsa: 'https://www.law.go.kr/법령/근로기준법',
+  eps: 'https://www.eps.go.kr',
+  foreignAct: 'https://www.law.go.kr/법령/외국인근로자의고용등에관한법률',
 };
 
 export const FOREIGN = {
@@ -25,7 +31,7 @@ export const FOREIGN = {
     needHelpTitle: 'Need help now?',
     needHelp: 'Call 1350 — the Ministry of Employment and Labor counseling center, with interpretation support for foreign workers. Immigration questions: 1345. Emergency: 112.',
     sourcesTitle: 'Official sources',
-    sourceLabels: ['Ministry of Employment and Labor (English)', 'Labor Portal — complaints and counseling', 'Korean laws in English (KLRI)', 'Labor Standards Act (근로기준법, Korean original)'],
+    sourceLabels: ['Ministry of Employment and Labor (English)', 'Labor Portal — complaints and counseling', 'Korean laws in English (KLRI)', 'Labor Standards Act (근로기준법, Korean original)', 'EPS Employment Permit System (외국인고용관리시스템)', 'Act on Employment of Foreign Workers (외국인근로자의 고용 등에 관한 법률, Korean original)'],
     disclaimer: 'This guide is general information only, not legal advice. Rules can differ by workplace size, visa type, and your contract. For your specific case, call the Ministry of Employment and Labor counseling center at 1350 or consult a licensed labor attorney (공인노무사) or lawyer.',
     otherTopics: 'Other topics',
     needHelpNow: 'Need help now? Call 1350 for free labor counseling with interpretation support, or file a complaint through the Labor Portal.',
@@ -124,6 +130,19 @@ export const FOREIGN = {
           ['Step 5 — If it is not resolved', 'Depending on the case: Labor Relations Commission for unfair dismissal (within 3 months), court claims for unpaid money, or substitute payment (대지급금) if the employer cannot pay. Deadlines matter — ask early.'],
         ],
       },
+      {
+        slug: 'changing-workplace',
+        title: 'Changing Workplace for E-9 Workers in Korea',
+        keyword: 'E-9 change workplace Korea 사업장 변경',
+        lead: 'E-9 workers must in principle stay at their first workplace. Changing workplace (사업장 변경) is allowed only for reasons set by law, and two deadlines decide your stay.',
+        points: [
+          ['When a change is allowed', 'Under Article 25 of the Act on Employment of Foreign Workers (외국인근로자의 고용 등에 관한 법률), you may apply to change workplace when: (a) the employer terminates the contract for a justifiable reason or refuses to renew it after expiry; (b) for reasons not your fault — business suspension or closure, cancellation/restriction of the employment permit, the employer\'s violation of working conditions or unfair treatment such as unpaid wages or violence — you can no longer continue working there; or (c) an injury makes you unfit for that workplace but able to work elsewhere.'],
+          ['How many times', 'In principle up to 3 changes during the first employment period (3 years), and up to 2 more during the re-employment extension period (1 year 10 months). Changes for reasons not your fault, such as closure or unpaid wages, are not counted toward the limit.'],
+          ['Deadline 1 — apply within 1 month', 'Apply for a workplace change at the local employment center (고용센터) within 1 month after your employment contract ends. Bring your passport and alien registration card, and keep evidence of the reason (termination notice, payslips, medical certificate). If you miss this deadline, you must leave Korea.'],
+          ['Job-seeking and referral', 'After applying, you are registered as a job seeker and the employment center refers you to workplaces with an employment permit. Only the employment center may refer E-9 workers — do not pay a broker for a job introduction.'],
+          ['Deadline 2 — permission within 3 months', 'Within 3 months of applying, you must sign a new contract and obtain permission to change workplace (근무처변경허가) from the immigration office. Start work at the new workplace only after permission. If you do not obtain permission within 3 months, you must leave Korea. Questions: labor counseling 1350, immigration 1345.'],
+        ],
+      },
     ],
   },
 };
@@ -131,8 +150,12 @@ export const FOREIGN = {
 FOREIGN.vi = VI;
 FOREIGN.zh = ZH;
 FOREIGN.th = TH;
-export const FOREIGN_LANG_CODES = ['en', 'vi', 'zh', 'th'];
-const LANG_LABELS = { en: 'English', vi: 'Tiếng Việt', zh: '中文', th: 'ไทย' };
+FOREIGN.id = ID;
+FOREIGN.uz = UZ;
+FOREIGN.ne = NE;
+FOREIGN.km = KM;
+export const FOREIGN_LANG_CODES = ['en', 'vi', 'zh', 'th', 'id', 'uz', 'ne', 'km'];
+const LANG_LABELS = { en: 'English', vi: 'Tiếng Việt', zh: '中文', th: 'ไทย', id: 'Bahasa Indonesia', uz: "O'zbek", ne: 'नेपाली', km: 'ខ្មែរ' };
 const baseOf = lang => FOREIGN[lang].base;
 const pathOf = (lang, slug) => slug ? `${baseOf(lang)}/${slug}` : baseOf(lang);
 const hreflangs = slug => [
@@ -151,6 +174,8 @@ const sourcesBlock = f => `<h2>${esc(f.sourcesTitle)}</h2>
     <li><a href="${SRC.laborPortal}" rel="noopener" target="_blank">${esc(f.sourceLabels[1])}</a> <span>labor.moel.go.kr</span></li>
     <li><a href="${SRC.lawEn}" rel="noopener" target="_blank">${esc(f.sourceLabels[2])}</a> <span>elaw.klri.re.kr</span></li>
     <li><a href="${SRC.lsa}" rel="noopener" target="_blank">${esc(f.sourceLabels[3])}</a> <span>law.go.kr</span></li>
+    <li><a href="${SRC.eps}" rel="noopener" target="_blank">${esc(f.sourceLabels[4])}</a> <span>eps.go.kr</span></li>
+    <li><a href="${SRC.foreignAct}" rel="noopener" target="_blank">${esc(f.sourceLabels[5])}</a> <span>law.go.kr</span></li>
   </ul>`;
 
 export function foreignHubPage(lang = 'en') {

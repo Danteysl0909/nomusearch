@@ -21,32 +21,56 @@ export const kindClass = kind => ({
 export const kindBadge = kind => `<span class="kind ${kindClass(kind)}">${esc(kind)}</span>`;
 
 
-// 외국인 근로자 가이드 언어별 UI (en/vi/zh/th) — 브랜드·메뉴·푸터·메타
+// 외국인 근로자 가이드 언어별 UI (en/vi/zh/th/id/uz/ne/km) — 브랜드·메뉴·푸터·메타
 export const FOREIGN_UI = {
   en: { base: '/foreign-workers', brand: 'Korea Labor Law Guide', locale: 'en_US', rss: 'Nomu Insights RSS', ogAlt: 'NomuSearch logo',
     nav: ['Foreign Workers Guide', 'Unpaid Wages', 'Dismissal', 'File a Complaint'],
     footerTitle: 'Korea Labor Law for Foreign Workers',
-    footer: ['Guide home', 'Unpaid wages', 'Dismissal', 'Annual leave', 'Working hours & overtime', 'Severance pay', 'Workplace harassment', 'File a complaint'],
+    footer: ['Guide home', 'Unpaid wages', 'Dismissal', 'Annual leave', 'Working hours & overtime', 'Severance pay', 'Workplace harassment', 'File a complaint', 'Changing workplace (E-9)'],
     disclaimer: 'This guide is <strong>general information only, not legal advice</strong>. For your specific case, call <strong>1350</strong> (Ministry of Employment and Labor counseling) or consult a licensed labor attorney or lawyer.',
     sources: 'Sources: Ministry of Employment and Labor (moel.go.kr), Labor Portal (labor.moel.go.kr), National Law Information Center (law.go.kr)' },
   vi: { base: '/foreign-workers/vi', brand: 'Hướng dẫn Luật Lao động Hàn Quốc', locale: 'vi_VN', rss: 'Nomu Insights RSS', ogAlt: 'Logo NomuSearch',
     nav: ['Hướng dẫn cho lao động nước ngoài', 'Nợ lương', 'Sa thải', 'Khiếu nại'],
     footerTitle: 'Luật lao động Hàn Quốc cho lao động nước ngoài',
-    footer: ['Trang hướng dẫn', 'Nợ lương', 'Sa thải', 'Nghỉ phép năm', 'Giờ làm & làm thêm', 'Trợ cấp thôi việc', 'Quấy rối nơi làm việc', 'Khiếu nại'],
+    footer: ['Trang hướng dẫn', 'Nợ lương', 'Sa thải', 'Nghỉ phép năm', 'Giờ làm & làm thêm', 'Trợ cấp thôi việc', 'Quấy rối nơi làm việc', 'Khiếu nại', 'Đổi nơi làm việc (E-9)'],
     disclaimer: 'Hướng dẫn này chỉ là <strong>thông tin chung, không phải tư vấn pháp lý</strong>. Với trường hợp cụ thể của bạn, hãy gọi <strong>1350</strong> (tư vấn của Bộ Việc làm và Lao động) hoặc tham khảo ý kiến luật sư lao động có giấy phép hoặc luật sư.',
     sources: 'Nguồn: Bộ Việc làm và Lao động (moel.go.kr), Cổng Lao động (labor.moel.go.kr), Trung tâm Thông tin Pháp luật Quốc gia (law.go.kr)' },
   zh: { base: '/foreign-workers/zh', brand: '韩国劳动法指南', locale: 'zh_CN', rss: 'Nomu Insights RSS', ogAlt: 'NomuSearch 标志',
     nav: ['外国劳动者指南', '拖欠工资', '解雇', '投诉举报'],
     footerTitle: '韩国劳动法外国劳动者指南',
-    footer: ['指南首页', '拖欠工资', '解雇', '年假', '工作时间与加班', '退职金', '职场骚扰', '投诉举报'],
+    footer: ['指南首页', '拖欠工资', '解雇', '年假', '工作时间与加班', '退职金', '职场骚扰', '投诉举报', '更换工作场所 (E-9)'],
     disclaimer: '本指南仅为<strong>一般信息，并非法律咨询</strong>。如需针对您具体情况的帮助，请拨打<strong>1350</strong>（雇佣劳动部咨询）或咨询持证劳务师或律师。',
     sources: '来源：雇佣劳动部 (moel.go.kr)、劳动门户 (labor.moel.go.kr)、国家法令信息中心 (law.go.kr)' },
   th: { base: '/foreign-workers/th', brand: 'คู่มือกฎหมายแรงงานเกาหลี', locale: 'th_TH', rss: 'Nomu Insights RSS', ogAlt: 'โลโก้ NomuSearch',
     nav: ['คู่มือแรงงานต่างชาติ', 'ค้างค่าจ้าง', 'การเลิกจ้าง', 'ยื่นเรื่องร้องเรียน'],
     footerTitle: 'กฎหมายแรงงานเกาหลีสำหรับแรงงานต่างชาติ',
-    footer: ['หน้าคู่มือ', 'ค้างค่าจ้าง', 'การเลิกจ้าง', 'วันลาพักร้อน', 'ชั่วโมงทำงานและค่าล่วงเวลา', 'เงินชดเชยเมื่อออกจากงาน', 'การกลั่นแกล้งในที่ทำงาน', 'ยื่นเรื่องร้องเรียน'],
+    footer: ['หน้าคู่มือ', 'ค้างค่าจ้าง', 'การเลิกจ้าง', 'วันลาพักร้อน', 'ชั่วโมงทำงานและค่าล่วงเวลา', 'เงินชดเชยเมื่อออกจากงาน', 'การกลั่นแกล้งในที่ทำงาน', 'ยื่นเรื่องร้องเรียน', 'เปลี่ยนสถานที่ทำงาน (E-9)'],
     disclaimer: 'คู่มือนี้เป็นเพียง<strong>ข้อมูลทั่วไป ไม่ใช่คำปรึกษาทางกฎหมาย</strong> สำหรับกรณีเฉพาะของคุณ โปรดโทร <strong>1350</strong> (ศูนย์ให้คำปรึกษากระทรวงการจ้างงานและแรงงาน) หรือปรึกษาทนายความด้านแรงงานที่มีใบอนุญาตหรือทนายความ',
     sources: 'แหล่งที่มา: กระทรวงการจ้างงานและแรงงาน (moel.go.kr), พอร์ทัลแรงงาน (labor.moel.go.kr), ศูนย์ข้อมูลกฎหมายแห่งชาติ (law.go.kr)' },
+  id: { base: '/foreign-workers/id', brand: 'Panduan Hukum Ketenagakerjaan Korea', locale: 'id_ID', rss: 'Nomu Insights RSS', ogAlt: 'Logo NomuSearch',
+    nav: ['Panduan Pekerja Asing', 'Upah Belum Dibayar', 'Pemecatan', 'Pengaduan'],
+    footerTitle: 'Hukum Ketenagakerjaan Korea untuk Pekerja Asing',
+    footer: ['Halaman panduan', 'Upah belum dibayar', 'Pemecatan', 'Cuti tahunan', 'Jam kerja & lembur', 'Uang pesangon', 'Pelecehan di tempat kerja', 'Pengaduan', 'Pindah tempat kerja (E-9)'],
+    disclaimer: 'Panduan ini hanya <strong>informasi umum, bukan nasihat hukum</strong>. Untuk kasus Anda, hubungi <strong>1350</strong> (konseling Kementerian Ketenagakerjaan) atau konsultasikan dengan konsultan ketenagakerjaan berlisensi atau pengacara.',
+    sources: 'Sumber: Kementerian Ketenagakerjaan (moel.go.kr), Portal Ketenagakerjaan (labor.moel.go.kr), Pusat Informasi Hukum Nasional (law.go.kr)' },
+  uz: { base: '/foreign-workers/uz', brand: 'Koreya Mehnat Huquqi Qo\'llanmasi', locale: 'uz_UZ', rss: 'Nomu Insights RSS', ogAlt: 'NomuSearch logotipi',
+    nav: ['Chet ellik ishchilar qo\'llanmasi', 'To\'lanmagan ish haqi', 'Ishdan bo\'shatish', 'Shikoyat qilish'],
+    footerTitle: 'Chet ellik ishchilar uchun Koreya mehnat huquqi',
+    footer: ['Qo\'llanma sahifasi', 'To\'lanmagan ish haqi', 'Ishdan bo\'shatish', 'Yillik ta\'til', 'Ish vaqti va qo\'shimcha ish', 'Ishdan bo\'shash nafaqasi', 'Ish joyidagi tazyiq', 'Shikoyat qilish', 'Ish joyini almashtirish (E-9)'],
+    disclaimer: 'Ushbu qo\'llanma faqat <strong>umumiy ma\'lumot bo\'lib, huquqiy maslahat emas</strong>. O\'z holatingiz bo\'yicha <strong>1350</strong> (Bandlik va mehnat vazirligi maslahati) raqamiga qo\'ng\'iroq qiling yoki litsenziyali mehnat maslahatchisi yoki advokatga murojaat qiling.',
+    sources: 'Manbalar: Bandlik va mehnat vazirligi (moel.go.kr), Mehnat portali (labor.moel.go.kr), Milliy qonunchilik axborot markazi (law.go.kr)' },
+  ne: { base: '/foreign-workers/ne', brand: 'कोरिया श्रम कानून गाइड', locale: 'ne_NP', rss: 'Nomu Insights RSS', ogAlt: 'NomuSearch लोगो',
+    nav: ['विदेशी कामदार गाइड', 'नपाएको ज्याला', 'बर्खास्तगी', 'उजुरी गर्ने'],
+    footerTitle: 'विदेशी कामदारका लागि कोरिया श्रम कानून',
+    footer: ['गाइड पृष्ठ', 'नपाएको ज्याला', 'बर्खास्तगी', 'वार्षिक बिदा', 'कामको समय र ओभरटाइम', 'अवकाश भत्ता', 'कार्यस्थलमा दुर्व्यवहार', 'उजुरी गर्ने', 'कार्यस्थल परिवर्तन (E-9)'],
+    disclaimer: 'यो गाइड <strong>सामान्य जानकारी मात्र हो, कानुनी सल्लाह होइन</strong>। आफ्नो अवस्थाका लागि <strong>1350</strong> (रोजगार तथा श्रम मन्त्रालय परामर्श) मा फोन गर्नुहोस् वा इजाजतप्राप्त श्रम सल्लाहकार वा वकिलसँग परामर्श गर्नुहोस्।',
+    sources: 'स्रोत: रोजगार तथा श्रम मन्त्रालय (moel.go.kr), श्रम पोर्टल (labor.moel.go.kr), राष्ट्रिय कानून सूचना केन्द्र (law.go.kr)' },
+  km: { base: '/foreign-workers/km', brand: 'មគ្គុទ្ទេសក៍ច្បាប់ការងារកូរ៉េ', locale: 'km_KH', rss: 'Nomu Insights RSS', ogAlt: 'ឡូហ្គោ NomuSearch',
+    nav: ['មគ្គុទ្ទេសក៍ពលករបរទេស', 'ប្រាក់ឈ្នួលមិនទាន់បាន', 'ការបញ្ឈប់ពីការងារ', 'ដាក់ពាក្យបណ្តឹង'],
+    footerTitle: 'ច្បាប់ការងារកូរ៉េសំរាប់ពលករបរទេស',
+    footer: ['ទំព័រមគ្គុទ្ទេសក៍', 'ប្រាក់ឈ្នួលមិនទាន់បាន', 'ការបញ្ឈប់ពីការងារ', 'ការឈប់សម្រាកប្រចាំឆ្នាំ', 'ម៉ោងធ្វើការ និងម៉ោងបន្ថែម', 'ប្រាក់សំណងពេលឈប់', 'ការរំលោភបំពាននៅកន្លែងធ្វើការ', 'ដាក់ពាក្យបណ្តឹង', 'ការផ្លាស់ប្តូរកន្លែងធ្វើការ (E-9)'],
+    disclaimer: 'មគ្គុទ្ទេសក៍នេះជា<strong>ព័ត៌មានទូទៅតែប៉ុណ្ណោះ មិនមែនជាការប្រឹក្សាផ្លូវច្បាប់ទេ</strong>។ សម្រាប់ករណីរបស់អ្នក សូមទូរស័ព្ទទៅ <strong>1350</strong> (ការប្រឹក្សានៃក្រសួងការងារ) ឬពិគ្រោះជាមួយអ្នកប្រឹក្សាការងារដែលមានអាជ្ញាប័ណ្ណ ឬមេធាវី។',
+    sources: 'ប្រភព៖ ក្រសួងការងារ (moel.go.kr), វិបផតថលការងារ (labor.moel.go.kr), មជ្ឈមណ្ឌលព័ត៌មានច្បាប់ជាតិ (law.go.kr)' },
 };
 export const FOREIGN_LANGS = Object.keys(FOREIGN_UI);
 
@@ -87,8 +111,8 @@ ${(hreflang || []).map(h => `<link rel="alternate" hreflang="${h.lang}" href="${
 <link rel="alternate" type="application/rss+xml" title="${lang === 'ja' ? 'ノムインサイト RSS' : fui ? fui.rss : '노무 인사이트 RSS'}" href="/insights.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900${lang === 'vi' ? '&family=Noto+Sans:wght@400;500;600;700;900' : lang === 'zh' ? '&family=Noto+Sans+SC:wght@400;500;700;900' : lang === 'th' ? '&family=Noto+Sans+Thai:wght@400;500;600;700;800' : ''}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=20261230-foreign-lang">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900${lang === 'vi' || lang === 'id' || lang === 'uz' ? '&family=Noto+Sans:wght@400;500;600;700;900' : lang === 'zh' ? '&family=Noto+Sans+SC:wght@400;500;700;900' : lang === 'th' ? '&family=Noto+Sans+Thai:wght@400;500;600;700;800' : lang === 'ne' ? '&family=Noto+Sans+Devanagari:wght@400;500;600;700;800' : lang === 'km' ? '&family=Noto+Sans+Khmer:wght@400;500;600;700;800' : ''}&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=20261231-foreign-lang8">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body>
@@ -106,7 +130,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 ${fui ? `
   <nav class="footer-topics" aria-label="${fui.footerTitle}">
     <p class="footer-topics-title">${fui.footerTitle}</p>
-    <p>${[[fui.base, fui.footer[0]], [`${fui.base}/unpaid-wages`, fui.footer[1]], [`${fui.base}/dismissal`, fui.footer[2]], [`${fui.base}/annual-leave`, fui.footer[3]], [`${fui.base}/working-hours-overtime`, fui.footer[4]], [`${fui.base}/severance-pay`, fui.footer[5]], [`${fui.base}/workplace-harassment`, fui.footer[6]], [`${fui.base}/file-a-complaint`, fui.footer[7]], ['/', '노무서치(한국)'], ['/jp', '労務サーチ（日本）']]
+    <p>${[[fui.base, fui.footer[0]], [`${fui.base}/unpaid-wages`, fui.footer[1]], [`${fui.base}/dismissal`, fui.footer[2]], [`${fui.base}/annual-leave`, fui.footer[3]], [`${fui.base}/working-hours-overtime`, fui.footer[4]], [`${fui.base}/severance-pay`, fui.footer[5]], [`${fui.base}/workplace-harassment`, fui.footer[6]], [`${fui.base}/file-a-complaint`, fui.footer[7]], [`${fui.base}/changing-workplace`, fui.footer[8]], ['/', '노무서치(한국)'], ['/jp', '労務サーチ（日本）']]
       .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
   </nav>
   <p class="disclaimer">${fui.disclaimer}</p>
@@ -126,7 +150,7 @@ ${fui ? `
   </nav>
   <nav class="footer-topics" aria-label="노무 도구">
     <p class="footer-topics-title">노무 도구</p>
-    <p>${[['/calculators', '통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기'], ['/rates', '2027년 최저임금·4대보험 요율'], ['/checklist', '근로계약서 체크리스트'], ['/insights', '노무 인사이트 칼럼'], ['/jp', '노무서치(일본)'], ['/compare', '한일 노동법 비교'], ['/salary', '한일 연봉 실수령액 비교'], ['/foreign-workers', 'Korea Labor Law for Foreign Workers'], ['/foreign-workers/vi', 'Luật lao động Hàn Quốc (Tiếng Việt)'], ['/foreign-workers/zh', '韩国劳动法指南（中文）'], ['/foreign-workers/th', 'กฎหมายแรงงานเกาหลี (ไทย)']]
+    <p>${[['/calculators', '통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기'], ['/rates', '2027년 최저임금·4대보험 요율'], ['/checklist', '근로계약서 체크리스트'], ['/insights', '노무 인사이트 칼럼'], ['/jp', '노무서치(일본)'], ['/compare', '한일 노동법 비교'], ['/salary', '한일 연봉 실수령액 비교'], ['/foreign-workers', 'Korea Labor Law for Foreign Workers'], ['/foreign-workers/vi', 'Luật lao động Hàn Quốc (Tiếng Việt)'], ['/foreign-workers/zh', '韩国劳动法指南（中文）'], ['/foreign-workers/th', 'กฎหมายแรงงานเกาหลี (ไทย)'], ['/foreign-workers/id', 'Hukum Ketenagakerjaan Korea (Indonesia)'], ['/foreign-workers/uz', 'Koreya mehnat huquqi (O\'zbek)'], ['/foreign-workers/ne', 'कोरिया श्रम कानून (नेपाली)'], ['/foreign-workers/km', 'ច្បាប់ការងារកូរ៉េ (ខ្មែរ)']]
       .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
   </nav>
   <p class="disclaimer">본 서비스는 판례·질의회시 등 공개 자료를 검색해 제공하는 <strong>정보 도구</strong>이며, 법률 자문이 아닙니다.
@@ -134,7 +158,7 @@ ${fui ? `
   <p>자료 출처: 법제처 국가법령정보센터, 고용노동부 노동포털 질의회시(공공데이터포털), 일본 재판소·후생노동성·e-Gov</p>
 `}
 </footer>
-<script defer src="/share.js?v=20261230-foreign-lang"></script>
+<script defer src="/share.js?v=20261231-foreign-lang8"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>`;
@@ -151,8 +175,8 @@ export const pageHead = (titleHtml, descHtml) => `
 // 공유 바: 링크 복사 + 앱 공유(Web Share). 검색 결과·상세·토픽 페이지 공통.
 export const shareBar = (path, title, text = '', lang = 'ko') => `
 <div class="share-bar">
-  <button type="button" class="chip share-btn" data-share-copy data-share-url="${esc(SITE.domain + path)}">${{ ja: 'リンクをコピー', en: 'Copy link', vi: 'Sao chép liên kết', zh: '复制链接', th: 'คัดลอกลิงก์' }[lang] || '링크 복사'}</button>
-  <button type="button" class="chip share-btn" data-share-native data-share-url="${esc(SITE.domain + path)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}">${{ ja: '共有する', en: 'Share', vi: 'Chia sẻ', zh: '分享', th: 'แชร์' }[lang] || '공유하기'}</button>
+  <button type="button" class="chip share-btn" data-share-copy data-share-url="${esc(SITE.domain + path)}">${{ ja: 'リンクをコピー', en: 'Copy link', vi: 'Sao chép liên kết', zh: '复制链接', th: 'คัดลอกลิงก์', id: 'Salin tautan', uz: 'Havolani nusxalash', ne: 'लिङ्क कपी गर्नुहोस्', km: 'ចម្លងតំណ' }[lang] || '링크 복사'}</button>
+  <button type="button" class="chip share-btn" data-share-native data-share-url="${esc(SITE.domain + path)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}">${{ ja: '共有する', en: 'Share', vi: 'Chia sẻ', zh: '分享', th: 'แชร์', id: 'Bagikan', uz: 'Ulashish', ne: 'साझा गर्नुहोस्', km: 'ចែករំលែក' }[lang] || '공유하기'}</button>
 </div>`;
 
 export function homePage(examples, counts) {
@@ -179,8 +203,8 @@ export function homePage(examples, counts) {
 </section>
 <section class="panel topic-panel">
   <h2>연봉 실수령액 · 외국인 근로자 가이드</h2>
-  <p>한국·일본 연봉을 넣으면 4대보험·세금을 뺀 월 실수령액을 비교하고, 외국인 근로자를 위한 영어·베트남어·중국어·태국어 노동법 가이드를 제공합니다.</p>
-  <div class="topic-links"><a class="chip" href="/salary">한일 연봉 실수령액 비교</a><a class="chip" href="/foreign-workers">Korea Labor Law for Foreign Workers</a><a class="chip" href="/foreign-workers/vi">Tiếng Việt</a><a class="chip" href="/foreign-workers/zh">中文</a><a class="chip" href="/foreign-workers/th">ไทย</a></div>
+  <p>한국·일본 연봉을 넣으면 4대보험·세금을 뺀 월 실수령액을 비교하고, 외국인 근로자를 위한 영어·베트남어·중국어·태국어·인도네시아어·우즈베크어·네팔어·캄보디아어 노동법 가이드를 제공합니다.</p>
+  <div class="topic-links"><a class="chip" href="/salary">한일 연봉 실수령액 비교</a><a class="chip" href="/foreign-workers">Korea Labor Law for Foreign Workers</a><a class="chip" href="/foreign-workers/vi">Tiếng Việt</a><a class="chip" href="/foreign-workers/zh">中文</a><a class="chip" href="/foreign-workers/th">ไทย</a><a class="chip" href="/foreign-workers/id">Bahasa Indonesia</a><a class="chip" href="/foreign-workers/uz">O'zbek</a><a class="chip" href="/foreign-workers/ne">नेपाली</a><a class="chip" href="/foreign-workers/km">ខ្មែរ</a></div>
 </section>
 <section class="panel topic-panel">
   <h2>주요 키워드로 판례 찾기</h2>
