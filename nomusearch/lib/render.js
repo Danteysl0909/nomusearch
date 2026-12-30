@@ -35,15 +35,15 @@ ${process.env.NAVER_SITE_VERIFICATION ? `<meta name="naver-site-verification" co
 <link rel="canonical" href="${esc(url)}">
 ${(hreflang || []).map(h => `<link rel="alternate" hreflang="${h.lang}" href="${SITE.domain}${h.path}">`).join('\n')}
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="${lang === 'ja' ? '労務サーチ' : SITE.name}">
+<meta property="og:site_name" content="${lang === 'ja' ? '労務サーチ' : lang === 'en' ? 'Korea Labor Law Guide' : SITE.name}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url)}">
-<meta property="og:locale" content="${lang === 'ja' ? 'ja_JP' : 'ko_KR'}">
+<meta property="og:locale" content="${lang === 'ja' ? 'ja_JP' : lang === 'en' ? 'en_US' : 'ko_KR'}">
 <meta property="og:image" content="${SITE.domain}/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
-<meta property="og:image:alt" content="${lang === 'ja' ? '労務サーチ ロゴ' : `${SITE.name} 로고`}">
+<meta property="og:image:alt" content="${lang === 'ja' ? '労務サーチ ロゴ' : lang === 'en' ? 'NomuSearch logo' : `${SITE.name} 로고`}">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0e1e3a">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
@@ -53,7 +53,7 @@ ${(hreflang || []).map(h => `<link rel="alternate" hreflang="${h.lang}" href="${
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="alternate" type="application/rss+xml" title="${lang === 'ja' ? 'ノムインサイト RSS' : '노무 인사이트 RSS'}" href="/insights.xml">
+<link rel="alternate" type="application/rss+xml" title="${lang === 'ja' ? 'ノムインサイト RSS' : lang === 'en' ? 'Nomu Insights RSS' : '노무 인사이트 RSS'}" href="/insights.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
@@ -62,15 +62,25 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </head>
 <body>
 <header class="site-header">
-  <a class="logo" href="${section === 'jp' ? '/jp' : '/'}"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name" style="color:#c5a253">${section === 'jp' ? '労務サーチ（日本）' : SITE.name}</span><span class="logo-domain" style="font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1;color:#c5a253">nomusearch.kr</span></span></a>
-  <nav>${(section === 'jp'
+  <a class="logo" href="${section === 'jp' ? '/jp' : section === 'en' ? '/foreign-workers' : '/'}"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name" style="color:#c5a253">${section === 'jp' ? '労務サーチ（日本）' : section === 'en' ? 'Korea Labor Law Guide' : SITE.name}</span><span class="logo-domain" style="font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1;color:#c5a253">nomusearch.kr</span></span></a>
+  <nav>${(section === 'en'
+    ? [['/foreign-workers', 'Foreign Workers Guide'], ['/foreign-workers/unpaid-wages', 'Unpaid Wages'], ['/foreign-workers/dismissal', 'Dismissal'], ['/foreign-workers/file-a-complaint', 'File a Complaint'], ['/', '노무서치(한국)'], ['/jp', '労務サーチ（日本）']]
+    : section === 'jp'
     ? [['/jp', '日本の労働判例'], ['/jp/cases', '重要判例一覧'], ['/jp/compare', '日韓比較'], ['/jp/korea', '韓国の労働法'], ['/', '노무서치(한국)']]
     : [['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/core-qa', '주요 질의회시'], ['/calculators', '노무 계산기'], ['/rates', '최저임금·요율'], ['/insights', '노무 인사이트'], ['/jp', '노무서치(일본)'], ['/feedback', '개선 요청']])
     .map(([href, label]) => `<a href="${href}"${path === href || (href === '/insights' && path.startsWith('/insight/')) || (href === '/jp/cases' && path.startsWith('/jp/case/')) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
 </header>
 <main>${body}</main>
 <footer>
-${section === 'jp' ? `
+${section === 'en' ? `
+  <nav class="footer-topics" aria-label="Korea labor law topics for foreign workers">
+    <p class="footer-topics-title">Korea Labor Law for Foreign Workers</p>
+    <p>${[['/foreign-workers', 'Guide home'], ['/foreign-workers/unpaid-wages', 'Unpaid wages'], ['/foreign-workers/dismissal', 'Dismissal'], ['/foreign-workers/annual-leave', 'Annual leave'], ['/foreign-workers/working-hours-overtime', 'Working hours & overtime'], ['/foreign-workers/severance-pay', 'Severance pay'], ['/foreign-workers/workplace-harassment', 'Workplace harassment'], ['/foreign-workers/file-a-complaint', 'File a complaint'], ['/', '노무서치(한국)'], ['/jp', '労務サーチ（日本）']]
+      .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
+  </nav>
+  <p class="disclaimer">This guide is <strong>general information only, not legal advice</strong>. For your specific case, call <strong>1350</strong> (Ministry of Employment and Labor counseling) or consult a licensed labor attorney or lawyer.</p>
+  <p>Sources: Ministry of Employment and Labor (moel.go.kr), Labor Portal (labor.moel.go.kr), National Law Information Center (law.go.kr)</p>
+` : section === 'jp' ? `
   <nav class="footer-topics" aria-label="日本の労働判例と日韓比較">
     <p class="footer-topics-title">日本の労働判例・日韓比較</p>
     <p>${[['/jp', '日本の労働判例'], ['/jp/cases', '重要判例一覧'], ['/jp/compare', '日韓労働法比較'], ['/jp/korea', '韓国の労働法ガイド'], ['/', '노무서치(한국)']]
@@ -85,7 +95,7 @@ ${section === 'jp' ? `
   </nav>
   <nav class="footer-topics" aria-label="노무 도구">
     <p class="footer-topics-title">노무 도구</p>
-    <p>${[['/calculators', '통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기'], ['/rates', '2027년 최저임금·4대보험 요율'], ['/checklist', '근로계약서 체크리스트'], ['/insights', '노무 인사이트 칼럼'], ['/jp', '노무서치(일본)'], ['/compare', '한일 노동법 비교']]
+    <p>${[['/calculators', '통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기'], ['/rates', '2027년 최저임금·4대보험 요율'], ['/checklist', '근로계약서 체크리스트'], ['/insights', '노무 인사이트 칼럼'], ['/jp', '노무서치(일본)'], ['/compare', '한일 노동법 비교'], ['/salary', '한일 연봉 실수령액 비교'], ['/foreign-workers', 'Korea Labor Law for Foreign Workers']]
       .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
   </nav>
   <p class="disclaimer">본 서비스는 판례·질의회시 등 공개 자료를 검색해 제공하는 <strong>정보 도구</strong>이며, 법률 자문이 아닙니다.
@@ -93,7 +103,7 @@ ${section === 'jp' ? `
   <p>자료 출처: 법제처 국가법령정보센터, 고용노동부 노동포털 질의회시(공공데이터포털), 일본 재판소·후생노동성·e-Gov</p>
 `}
 </footer>
-<script defer src="/share.js?v=20261228-share"></script>
+<script defer src="/share.js?v=20261230-en"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>`;
@@ -110,8 +120,8 @@ export const pageHead = (titleHtml, descHtml) => `
 // 공유 바: 링크 복사 + 앱 공유(Web Share). 검색 결과·상세·토픽 페이지 공통.
 export const shareBar = (path, title, text = '', lang = 'ko') => `
 <div class="share-bar">
-  <button type="button" class="chip share-btn" data-share-copy data-share-url="${esc(SITE.domain + path)}">${lang === 'ja' ? 'リンクをコピー' : '링크 복사'}</button>
-  <button type="button" class="chip share-btn" data-share-native data-share-url="${esc(SITE.domain + path)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}">${lang === 'ja' ? '共有する' : '공유하기'}</button>
+  <button type="button" class="chip share-btn" data-share-copy data-share-url="${esc(SITE.domain + path)}">${lang === 'ja' ? 'リンクをコピー' : lang === 'en' ? 'Copy link' : '링크 복사'}</button>
+  <button type="button" class="chip share-btn" data-share-native data-share-url="${esc(SITE.domain + path)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}">${lang === 'ja' ? '共有する' : lang === 'en' ? 'Share' : '공유하기'}</button>
 </div>`;
 
 export function homePage(examples, counts) {
@@ -135,6 +145,11 @@ export function homePage(examples, counts) {
   <h2>일본 노동법도 함께</h2>
   <p>일본 핵심 노동판례와 한일 노동법 비교(해고·연차·최저임금·퇴직금·근로시간)를 일본어 페이지로 제공합니다.</p>
   <div class="topic-links"><a class="chip" href="/jp">노무서치(일본)</a><a class="chip" href="/compare">한일 노동법 비교</a><a class="chip" href="/jp/cases">일본 핵심판례</a></div>
+</section>
+<section class="panel topic-panel">
+  <h2>연봉 실수령액 · 외국인 근로자 가이드</h2>
+  <p>한국·일본 연봉을 넣으면 4대보험·세금을 뺀 월 실수령액을 비교하고, 외국인 근로자를 위한 영어 노동법 가이드를 제공합니다.</p>
+  <div class="topic-links"><a class="chip" href="/salary">한일 연봉 실수령액 비교</a><a class="chip" href="/foreign-workers">Korea Labor Law for Foreign Workers</a></div>
 </section>
 <section class="panel topic-panel">
   <h2>주요 키워드로 판례 찾기</h2>
