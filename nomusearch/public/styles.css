@@ -253,3 +253,12 @@ textarea, select, input[type="search"], .calc-field input, .calc-field select { 
   .calc-btn { min-width:0; width:100%; }
   .list-search input[type="search"] { flex-basis:100%; }
 }
+
+/* 외국인 근로자 가이드 다국어 (vi/zh/th): 글리프 폴백 + 언어 전환 */
+html[lang="vi"] { --sans:"Noto Sans","Noto Sans KR","Segoe UI",Arial,sans-serif; }
+html[lang="zh"] { --sans:"Noto Sans SC","Noto Sans KR","PingFang SC","Microsoft YaHei",Arial,sans-serif; }
+html[lang="th"] { --sans:"Noto Sans Thai","Noto Sans KR","Thonburi",Arial,sans-serif; }
+html[lang="th"] h1, html[lang="th"] h2, html[lang="th"] h3, html[lang="th"] p,
+html[lang="th"] a, html[lang="th"] li, html[lang="th"] span, html[lang="th"] strong { word-break:normal; overflow-wrap:break-word; }
+.lang-switch { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+.lang-switch .chip[aria-current="true"] { background:var(--gold-soft); border-color:var(--gold); color:var(--gold-dark); font-weight:700; }

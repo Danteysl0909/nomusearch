@@ -4,6 +4,15 @@
   function shareUrl(btn) {
     return btn.dataset.shareUrl || location.href;
   }
+  const MSG = {
+    ja: ['リンクをコピーしました', 'リンクをコピーしてください。'],
+    en: ['Link copied', 'Copy this link:'],
+    vi: ['Đã sao chép liên kết', 'Sao chép liên kết này:'],
+    zh: ['链接已复制', '复制此链接：'],
+    th: ['คัดลอกลิงก์แล้ว', 'คัดลอกลิงก์นี้:'],
+    ko: ['링크가 복사됐습니다', '아래 링크를 복사해 주세요.'],
+  };
+  const msg = i => (MSG[document.documentElement.lang] || MSG.ko)[i];
   function flash(btn, msg) {
     const orig = btn.textContent;
     btn.textContent = msg;
@@ -14,7 +23,7 @@
     const url = shareUrl(btn);
     try {
       await navigator.clipboard.writeText(url);
-      flash(btn, document.documentElement.lang === 'ja' ? 'リンクをコピーしました' : document.documentElement.lang === 'en' ? 'Link copied' : '링크가 복사됐습니다');
+      flash(btn, msg(0));
     } catch {
       // 클립보드 API가 막힌 환경(비보안 컨텍스트 등) 폴백
       const ta = document.createElement('textarea');
@@ -25,9 +34,9 @@
       ta.select();
       try {
         document.execCommand('copy');
-        flash(btn, document.documentElement.lang === 'ja' ? 'リンクをコピーしました' : document.documentElement.lang === 'en' ? 'Link copied' : '링크가 복사됐습니다');
+        flash(btn, msg(0));
       } catch {
-        prompt(document.documentElement.lang === 'en' ? 'Copy this link:' : document.documentElement.lang === 'ja' ? 'リンクをコピーしてください。' : '아래 링크를 복사해 주세요.', url);
+        prompt(msg(1), url);
       }
       ta.remove();
     }
