@@ -137,3 +137,12 @@ npm start
   일반 정보·법률 자문 아님 명시(언어별), 공식 출처만(moel.go.kr·labor.moel.go.kr·law.go.kr·KLRI 영문 법령).
   데이터는 `lib/foreign.js`(en) + `lib/foreign-{vi,zh,th}.js`, 공통 템플릿·언어별 레이아웃(메뉴·푸터·공유·OG locale), hreflang en/vi/zh/th/x-default.
 - 홈·푸터·계산기 페이지에서 내부 링크, sitemap 포함.
+
+## 연봉 구간 페이지 · 외국인 가이드 8개 언어 · E-9 사업장 변경 (2026-12-30)
+
+- `/salary/<만원>` — 연봉 구간별 실수령액 페이지 10개(2,400/3,000/3,500/4,000/4,500/5,000/6,000/7,000/8,000/10,000만원).
+  `/salary`와 같은 계산·가정(부양가족 본인 1인, 비과세 월 20만원, 2027년 요율), 서버 렌더링(`lib/salary.js` salaryBracketPage), 구간 간 내부 링크, sitemap 포함.
+- 외국인 가이드 언어 확장: 인도네시아어(`/id`)·우즈베크어(`/uz`)·네팔어(`/ne`)·캄보디아어(`/km`) 추가, 총 8개 언어.
+  데이터 `lib/foreign-{id,uz,ne,km}.js`, 언어 전환 8개, hreflang en/vi/zh/th/id/uz/ne/km/x-default, 언어별 폰트(Noto Sans/Devanagari/Khmer).
+- E-9 사업장 변경(`changing-workplace`) 주제 8개 언어 전부 추가: 외국인고용법 제25조 사유, 횟수(3년 3회·연장 2회, 비귀책 제외),
+  계약 종료 후 1개월 이내 고용센터 신청, 신청 후 3개월 이내 근무처변경허가. 공식 출처 EPS(eps.go.kr)·외국인고용법(law.go.kr) 추가.
