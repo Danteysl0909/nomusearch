@@ -74,9 +74,24 @@ export const FOREIGN_UI = {
 };
 export const FOREIGN_LANGS = Object.keys(FOREIGN_UI);
 
+// 헤더 언어 선택기: 로고 옆에서 각 언어 메인으로 바로 이동 (검색 유입 외 직접 전환용)
+export const LANG_OPTIONS = [
+  ['ko', '한국어', '/'], ['ja', '日本語', '/jp'], ['en', 'English', '/foreign-workers'],
+  ['vi', 'Tiếng Việt', '/foreign-workers/vi'], ['zh', '中文', '/foreign-workers/zh'],
+  ['th', 'ไทย', '/foreign-workers/th'], ['id', 'Bahasa Indonesia', '/foreign-workers/id'],
+  ['uz', "O'zbek", '/foreign-workers/uz'], ['ne', 'नेपाली', '/foreign-workers/ne'],
+  ['km', 'ខ្មែរ', '/foreign-workers/km'],
+];
+const langMenu = current => {
+  const cur = LANG_OPTIONS.find(([code]) => code === current) || LANG_OPTIONS[0];
+  return `<details class="lang-menu"><summary aria-label="Language / 언어 선택"><span aria-hidden="true">🌐</span> ${cur[1]} <span class="lang-caret" aria-hidden="true">▾</span></summary><div class="lang-menu-list" role="menu">${LANG_OPTIONS.map(([code, label, href]) =>
+    `<a role="menuitem" href="${href}" hreflang="${code}" lang="${code}"${code === current ? ' aria-current="true"' : ''}>${label}</a>`).join('')}</div></details>`;
+};
+
 export function layout({ title, description, keywords, path = '/', body, jsonLd, lang = 'ko', section = 'kr', hreflang }) {
   const url = SITE.domain + path;
   const fui = FOREIGN_UI[section] || null;
+  const currentLang = section === 'jp' ? 'ja' : fui ? section : 'ko';
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -112,12 +127,12 @@ ${(hreflang || []).map(h => `<link rel="alternate" hreflang="${h.lang}" href="${
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900${lang === 'vi' || lang === 'id' || lang === 'uz' ? '&family=Noto+Sans:wght@400;500;600;700;900' : lang === 'zh' ? '&family=Noto+Sans+SC:wght@400;500;700;900' : lang === 'th' ? '&family=Noto+Sans+Thai:wght@400;500;600;700;800' : lang === 'ne' ? '&family=Noto+Sans+Devanagari:wght@400;500;600;700;800' : lang === 'km' ? '&family=Noto+Sans+Khmer:wght@400;500;600;700;800' : ''}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=20261231-foreign-lang8">
+<link rel="stylesheet" href="/styles.css?v=20270101-lang-menu">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body>
 <header class="site-header">
-  <a class="logo" href="${section === 'jp' ? '/jp' : fui ? fui.base : '/'}"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name" style="color:#c5a253">${section === 'jp' ? '労務サーチ（日本）' : fui ? fui.brand : SITE.name}</span><span class="logo-domain" style="font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1;color:#c5a253">nomusearch.kr</span></span></a>
+  <div class="brand-wrap"><a class="logo" href="${section === 'jp' ? '/jp' : fui ? fui.base : '/'}"><img class="logo-mark" src="/logo.webp" alt="" width="36" height="36"><span class="logo-text"><span class="logo-name" style="color:#c5a253">${section === 'jp' ? '労務サーチ（日本）' : fui ? fui.brand : SITE.name}</span><span class="logo-domain" style="font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1;color:#c5a253">nomusearch.kr</span></span></a>${langMenu(currentLang)}</div>
   <nav>${(fui
     ? [[fui.base, fui.nav[0]], [`${fui.base}/unpaid-wages`, fui.nav[1]], [`${fui.base}/dismissal`, fui.nav[2]], [`${fui.base}/file-a-complaint`, fui.nav[3]], ['/', '노무서치(한국)'], ['/jp', '労務サーチ（日本）']]
     : section === 'jp'
