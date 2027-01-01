@@ -72,7 +72,47 @@
     return { baseDaily: baseDaily, raw: raw, floor: floor, cap: cap, daily: daily, days: days, total: daily * days, monthly30: daily * 30 };
   }
 
-  var api = { ordinaryWage: ordinaryWage, averageWage: averageWage, severance: severance, annualLeavePay: annualLeavePay, annualLeaveDays: annualLeaveDays, weeklyHolidayPay: weeklyHolidayPay, unemployment: unemployment, benefitDays: benefitDays };
+  // 연차 발생일·일수 (근로기준법 제60조, 입사일 기준): 1년 미만 월 개근 1일(최대 11일),
+  // 1년 이상 전년 출근율 80% 이상이면 15일 + 3년 이상 2년마다 1일 가산(최대 25일).
+  // 출근율 80% 미만이면 1개월 개근 시 1일(제60조 제2항). 날짜는 UTC 자정 기준 ms.
+  function annualLeaveGrant(startMs, baseMs, attendance80) {
+    if (!(startMs > 0) || !(baseMs >= startMs)) return null;
+    var start = new Date(startMs), base = new Date(baseMs);
+    var addMonths = function (d, m) {
+      var y = d.getUTCFullYear(), mo = d.getUTCMonth() + m;
+      var last = new Date(Date.UTC(y + Math.floor(mo / 12), ((mo % 12) + 12) % 12 + 1, 0)).getUTCDate();
+      return Date.UTC(y + Math.floor(mo / 12), ((mo % 12) + 12) % 12, Math.min(d.getUTCDate(), last));
+    };
+    var months = 0;
+    while (addMonths(start, months + 1) <= baseMs) months++;
+    var years = Math.floor(months / 12);
+    if (years < 1) {
+      return { years: 0, months: months, days: Math.min(11, months), grantMs: addMonths(start, months),
+        nextGrantMs: months < 11 ? addMonths(start, months + 1) : addMonths(start, 12),
+        nextDays: months < 11 ? Math.min(11, months + 1) : (attendance80 ? 15 : 1), monthly: true };
+    }
+    var days = attendance80 ? Math.min(25, 15 + Math.floor((years - 1) / 2)) : Math.min(11, months - years * 12);
+    return { years: years, months: months - years * 12, days: days, grantMs: addMonths(start, years * 12),
+      nextGrantMs: addMonths(start, (years + 1) * 12),
+      nextDays: attendance80 ? Math.min(25, 15 + Math.floor(years / 2)) : null, monthly: !attendance80 };
+  }
+  // 4대보험 (2027년 요율, 직장가입자): 국민연금 10.0%(각 5.0), 건강보험 7.19%(각 3.595),
+  // 장기요양 건강보험료의 13.90%(각 절반), 고용 실업급여 1.8%(각 0.9),
+  // 고용안정·직업능력개발과 산재보험은 사업주만 부담.
+  function socialInsurance(monthlyWage, employExtraRate, accidentRate) {
+    if (!(monthlyWage > 0)) return null;
+    var pension = monthlyWage * 0.05;
+    var health = monthlyWage * 0.03595;
+    var care = health * 0.139;
+    var employ = monthlyWage * 0.009;
+    var employExtra = monthlyWage * (employExtraRate || 0) / 100;
+    var accident = monthlyWage * (accidentRate || 0) / 100;
+    var worker = pension + health + care + employ;
+    var employer = pension + health + care + employ + employExtra + accident;
+    return { pension: pension, health: health, care: care, employ: employ,
+      employExtra: employExtra, accident: accident, worker: worker, employer: employer, total: worker + employer };
+  }
+  var api = { ordinaryWage: ordinaryWage, averageWage: averageWage, severance: severance, annualLeavePay: annualLeavePay, annualLeaveDays: annualLeaveDays, weeklyHolidayPay: weeklyHolidayPay, unemployment: unemployment, benefitDays: benefitDays, annualLeaveGrant: annualLeaveGrant, socialInsurance: socialInsurance };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') { globalThis.NomuCalc = api; return; }
 
@@ -171,6 +211,52 @@
       '<li>1주 소정근로일을 개근해야 발생합니다. 월 환산은 주 금액 × 365 ÷ 7 ÷ 12 근사입니다.</li></ul>');
   }
 
+  function fmtDate(ms) {
+    var d = new Date(ms);
+    return d.getUTCFullYear() + '년 ' + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일';
+  }
+  function calcAnnualDays() {
+    var start = dateVal('ald-start');
+    var baseEl = document.getElementById('ald-base');
+    var base = dateVal('ald-base') || new Date();
+    var attend = (document.getElementById('ald-attend') || {}).value !== 'no';
+    if (!start) { set('ald-result', '<p class="calc-hint">입사일을 입력해 주세요. 기준일을 비우면 오늘로 계산합니다.</p>'); return; }
+    var startMs = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+    var baseMs = Date.UTC(base.getFullYear(), base.getMonth(), base.getDate());
+    var r = annualLeaveGrant(startMs, baseMs, attend);
+    if (!r) { set('ald-result', '<p class="calc-hint">기준일이 입사일보다 빠릅니다. 날짜를 확인해 주세요.</p>'); return; }
+    set('ald-result',
+      '<p class="calc-amount">현재 연차 발생일수 <strong>' + num(r.days) + '일</strong> (발생일 ' + fmtDate(r.grantMs) + ')</p>' +
+      '<ul class="calc-steps">' +
+      '<li>근속: ' + num(r.years) + '년 ' + num(r.months) + '개월 (기준일 ' + fmtDate(baseMs) + ', 입사일 기준)</li>' +
+      (r.monthly && r.years < 1
+        ? '<li>1년 미만은 1개월 개근할 때마다 1일이 발생합니다(최대 11일). 개근을 전제로 계산했습니다.</li>'
+        : r.monthly
+        ? '<li>전년 출근율 80% 미만이면 1개월 개근 시 1일이 발생합니다(근로기준법 제60조 제2항).</li>'
+        : '<li>계산: 15일 + 가산 ' + num(r.days - 15) + '일 = ' + num(r.days) + '일 (3년 이상부터 2년마다 1일 가산, 최대 25일)</li>') +
+      '<li>다음 발생일: ' + fmtDate(r.nextGrantMs) + (r.nextDays != null ? ' — ' + num(r.nextDays) + '일 발생 예정' : '') + '</li>' +
+      '<li>연차는 발생일로부터 1년 안에 사용하는 것이 원칙입니다. 회계연도 기준 사업장은 비례 부여 방식이 다를 수 있습니다.</li></ul>');
+  }
+  function calcInsurance() {
+    var extra = parseFloat((document.getElementById('ins-employ-extra') || {}).value) || 0;
+    var r = socialInsurance(val('ins-wage'), extra, val('ins-accident'));
+    if (!r) { set('ins-result', '<p class="calc-hint">월 보수월액을 입력해 주세요.</p>'); return; }
+    var row = function (name, worker, employer) {
+      return '<li>' + name + ': 근로자 ' + won(worker) + ' · 사업주 ' + won(employer) + '</li>';
+    };
+    set('ins-result',
+      '<p class="calc-amount">근로자 부담 <strong>월 ' + won(r.worker) + '</strong> · 사업주 부담 월 ' + won(r.employer) + '</p>' +
+      '<ul class="calc-steps">' +
+      row('국민연금 (각 5.0%)', r.pension, r.pension) +
+      row('건강보험 (각 3.595%)', r.health, r.health) +
+      row('장기요양보험 (건강보험료의 13.90%, 각 절반)', r.care, r.care) +
+      row('고용보험 실업급여 (각 0.9%)', r.employ, r.employ) +
+      row('고용안정·직업능력개발 (' + num(extra, 2) + '%, 사업주만)', 0, r.employExtra) +
+      row('산재보험 (' + num(val('ins-accident'), 2) + '%, 사업주만)', 0, r.accident) +
+      '<li>합계: 월 ' + won(r.total) + ' (근로자 공제 후 월 보수 약 ' + won(val('ins-wage') - r.worker) + ', 소득세 별도)</li>' +
+      '<li>국민연금·건강보험은 기준소득월액 상·하한이 적용될 수 있어 실제 고지액과 다를 수 있습니다. 요율 기준: 2027년(고용·산재는 입력값 기준).</li></ul>');
+  }
+
   // 계산기 목록: 클릭한 계산기만 표시, 해시 딥링크(#severance 등) 지원
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-calc-tab]'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('[data-calc-panel]'));
@@ -208,7 +294,9 @@
     [['sev-start', 'sev-end', 'sev-avg', 'sev-total3', 'sev-days3'], calcSeverance],
     [['ann-monthly', 'ann-monthly-hours', 'ann-daily-hours', 'ann-days', 'ann-years', 'ann-months'], calcAnnual],
     [['unemp-monthly', 'unemp-hours', 'unemp-age', 'unemp-years', 'unemp-year'], calcUnemployment],
-    [['week-wage', 'week-hours'], calcWeekly]
+    [['week-wage', 'week-hours'], calcWeekly],
+    [['ald-start', 'ald-base', 'ald-attend'], calcAnnualDays],
+    [['ins-wage', 'ins-employ-extra', 'ins-accident'], calcInsurance]
   ];
   bindings.forEach(function (pair) {
     pair[0].forEach(function (id) {
@@ -225,7 +313,9 @@
     severance: [calcSeverance, 'sev-result'],
     annual: [calcAnnual, 'ann-result'],
     unemployment: [calcUnemployment, 'unemp-result'],
-    weekly: [calcWeekly, 'week-result']
+    weekly: [calcWeekly, 'week-result'],
+    annualDays: [calcAnnualDays, 'ald-result'],
+    insurance: [calcInsurance, 'ins-result']
   };
   Array.prototype.slice.call(document.querySelectorAll('[data-calc-button]')).forEach(function (button) {
     button.addEventListener('click', function () {
