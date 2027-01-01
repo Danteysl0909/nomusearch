@@ -165,7 +165,7 @@ ${fui ? `
   </nav>
   <nav class="footer-topics" aria-label="노무 도구">
     <p class="footer-topics-title">노무 도구</p>
-    <p>${[['/today', '오늘의 판례'], ['/calculators', '통상임금·평균임금·퇴직금·연차수당·연차 발생일·4대보험·실업급여·주휴수당 계산기'], ['/rates', '2027년 최저임금·4대보험 요율'], ['/checklist', '근로계약서 체크리스트'], ['/insights', '노무 인사이트 칼럼'], ['/jp', '노무서치(일본)'], ['/compare', '한일 노동법 비교'], ['/salary', '한일 연봉 실수령액 비교'], ['/foreign-workers', 'Korea Labor Law for Foreign Workers'], ['/foreign-workers/vi', 'Luật lao động Hàn Quốc (Tiếng Việt)'], ['/foreign-workers/zh', '韩国劳动法指南（中文）'], ['/foreign-workers/th', 'กฎหมายแรงงานเกาหลี (ไทย)'], ['/foreign-workers/id', 'Hukum Ketenagakerjaan Korea (Indonesia)'], ['/foreign-workers/uz', 'Koreya mehnat huquqi (O\'zbek)'], ['/foreign-workers/ne', 'कोरिया श्रम कानून (नेपाली)'], ['/foreign-workers/km', 'ច្បាប់ការងារកូរ៉េ (ខ្មែរ)']]
+    <p>${[['/today', '오늘의 판례'], ['/calculators', '통상임금·평균임금·퇴직금·연차수당·연차 발생일·4대보험·실업급여·주휴수당 계산기'], ['/rates', '2027년 최저임금·4대보험 요율'], ['/checklist', '근로계약서 체크리스트'], ['/guides', '노동법 가이드 (임금체불 신고·부당해고·실업급여)'], ['/insights', '노무 인사이트 칼럼'], ['/jp', '노무서치(일본)'], ['/compare', '한일 노동법 비교'], ['/salary', '한일 연봉 실수령액 비교'], ['/foreign-workers', 'Korea Labor Law for Foreign Workers'], ['/foreign-workers/vi', 'Luật lao động Hàn Quốc (Tiếng Việt)'], ['/foreign-workers/zh', '韩国劳动法指南（中文）'], ['/foreign-workers/th', 'กฎหมายแรงงานเกาหลี (ไทย)'], ['/foreign-workers/id', 'Hukum Ketenagakerjaan Korea (Indonesia)'], ['/foreign-workers/uz', 'Koreya mehnat huquqi (O\'zbek)'], ['/foreign-workers/ne', 'कोरिया श्रम कानून (नेपाली)'], ['/foreign-workers/km', 'ច្បាប់ការងារកូរ៉េ (ខ្មែរ)']]
       .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
   </nav>
   <p class="disclaimer">본 서비스는 판례·질의회시 등 공개 자료를 검색해 제공하는 <strong>정보 도구</strong>이며, 법률 자문이 아닙니다.
@@ -214,7 +214,7 @@ export function homePage(examples, counts) {
 <section class="panel topic-panel">
   <h2>오늘의 판례</h2>
   <p>핵심 노동법 판례 중 하루 한 건을 사실관계·판단 요지·체크포인트로 정리해 매일 보여줍니다.</p>
-  <div class="topic-links"><a class="chip" href="/today">오늘의 판례 보기</a><a class="chip" href="/cases">핵심판례 전체</a><a class="chip" href="/calculators">노무 계산기</a></div>
+  <div class="topic-links"><a class="chip" href="/today">오늘의 판례 보기</a><a class="chip" href="/cases">핵심판례 전체</a><a class="chip" href="/calculators">노무 계산기</a><a class="chip" href="/guides">노동법 가이드</a></div>
 </section>
 <section class="panel topic-panel">
   <h2>일본 노동법도 함께</h2>

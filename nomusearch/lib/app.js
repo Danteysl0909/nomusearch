@@ -13,6 +13,7 @@ import { INSIGHTS, getInsight, insightsPage, insightPage, insightsRss } from './
 import { JP_CASES, getJpCase, jpHomePage, jpCasesPage, jpCasePage, comparePage, jpKoreaPage } from './japan.js';
 import { foreignCalcPage } from './foreign-calc.js';
 import { todayPage } from './today.js';
+import { GUIDES, getGuide, guidesIndexPage, guidePage } from './guides.js';
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const staticFiles = {
@@ -76,7 +77,8 @@ function sitemap() {
       { loc: `/foreign-workers/${l}`, priority: '0.9' },
       { loc: `/foreign-workers/${l}/calculator`, priority: '0.9' },
       ...FOREIGN_SLUGS.map(slug => ({ loc: `/foreign-workers/${l}/${slug}`, priority: '0.8' })),
-    ]), { loc: '/rates', priority: '0.9' }, { loc: '/checklist', priority: '0.8' }, { loc: '/insights', priority: '0.9' },
+    ]), { loc: '/rates', priority: '0.9' }, { loc: '/checklist', priority: '0.8' }, { loc: '/guides', priority: '0.9' },
+    ...GUIDES.map(g => ({ loc: `/guide/${g.slug}`, priority: '0.9' })), { loc: '/insights', priority: '0.9' },
     ...INSIGHTS.map(i => ({ loc: `/insight/${i.slug}`, lastmod: validLastmod(i.date), priority: '0.9' })),
     ...TOPICS.map(t => ({ loc: `/topic/${t.slug}`, priority: '0.9' })),
     ...coreCases.map(c => ({ loc: `/case/${c.id}`, lastmod: validLastmod(c.date), priority: '0.9' })),
@@ -172,6 +174,13 @@ export default async function handler(req, res) {
       const page = foreignTopicPage(foreignMatch[1], 'en');
       if (!page) return html(res, notFoundPage(), 404);
       return html(res, page);
+    }
+    if (path === '/guides') return html(res, guidesIndexPage());
+    const guideMatch = path.match(/^\/guide\/([a-z0-9-]+)$/);
+    if (guideMatch) {
+      const guide = getGuide(guideMatch[1]);
+      if (!guide) return html(res, notFoundPage(), 404);
+      return html(res, guidePage(guide));
     }
     if (path === '/rates') return html(res, ratesPage());
     if (path === '/checklist') return html(res, checklistPage());
