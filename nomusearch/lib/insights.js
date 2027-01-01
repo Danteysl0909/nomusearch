@@ -1,4 +1,4 @@
-// 노무 인사이트 칼럼: 판례를 실무로 번역하는 주 1회 칼럼
+// 노무 인사이트 칼럼: 판례를 실무로 번역하는 주 2회(화·금) 칼럼
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -14,14 +14,14 @@ const metaLine = i => esc(i.date);
 export function insightsPage() {
   const body = `${pageHead('노무 인사이트',
     `<p class="page-lead">판례를 실무로 번역합니다.</p>
-  <p>매주 1회, 핵심 판례 하나를 골라 근로자와 사용자, 그리고 HR 실무자가 지금 점검할 항목으로 정리합니다.</p>`)}
+  <p>주 2회(화·금), 핵심 판례 하나를 골라 근로자와 사용자, 그리고 HR 실무자가 지금 점검할 항목으로 정리합니다.</p>`)}
   <section class="panel detail">
   <ul class="index-list insight-list">${INSIGHTS.map(i =>
     `<li><a href="/insight/${esc(i.slug)}">${esc(i.title)}</a><span class="insight-date">${metaLine(i)}</span></li>`).join('')}</ul>
   </section>`;
   return layout({
     title: `노무 인사이트 — 판례를 실무로 번역 | ${SITE.name}`,
-    description: '매주 1회 핵심 노동법 판례를 HR 실무 점검 항목으로 번역하는 노무서치 칼럼. 통상임금, 해고, 연차수당 등 주요 쟁점.',
+    description: '주 2회(화·금) 핵심 노동법 판례를 HR 실무 점검 항목으로 번역하는 노무서치 칼럼. 통상임금, 해고, 연차수당 등 주요 쟁점.',
     keywords: '노무 인사이트, 노동법 칼럼, 통상임금 판례, HR 실무, 판례 해설',
     path: '/insights', body,
     jsonLd: {
@@ -40,7 +40,7 @@ export function insightPage(i) {
   ${shareBar(`/insight/${i.slug}`, `${i.title} | ${SITE.name}`, i.description)}
   ${i.sections.map(s => `<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}
   <p class="check">${esc(i.disclaimer)}</p>
-  <p>원문 출처: <a href="${esc(i.sourceUrl)}" rel="noopener" target="_blank">${esc(i.caseCite)} — 법제처 국가법령정보센터</a></p>
+  <p>원문 출처: <a href="${esc(i.sourceUrl)}" rel="noopener" target="_blank">${esc(i.caseCite)} — 공식 원문</a></p>
   ${(i.related || []).length ? `<h2>관련 자료</h2><ul class="index-list">${i.related.map(r =>
     `<li><a href="${esc(r.href)}">${esc(r.label)}</a></li>`).join('')}</ul>` : ''}
   <p><a href="/insights">← 노무 인사이트 목록으로</a></p>
@@ -48,7 +48,7 @@ export function insightPage(i) {
   return layout({
     title: `${i.title} | 노무 인사이트 — ${SITE.name}`,
     description: i.description,
-    keywords: `${i.title}, 노무 인사이트, 통상임금, 노동법 판례 해설, HR 실무`,
+    keywords: i.keywords || `${i.title}, 노무 인사이트, 노동법 판례 해설, HR 실무`,
     path: `/insight/${i.slug}`, body,
     jsonLd: {
       '@context': 'https://schema.org', '@type': 'Article', headline: i.title,
@@ -78,7 +78,7 @@ export function insightsRss() {
 <channel>
   <title>노무 인사이트 — ${xmlEsc(SITE.name)}</title>
   <link>${SITE.domain}/insights</link>
-  <description>판례를 실무로 번역하는 매주 1회 노무 칼럼</description>
+  <description>판례를 실무로 번역하는 주 2회(화·금) 노무 칼럼</description>
   <language>ko-KR</language>
 ${items}
 </channel>
