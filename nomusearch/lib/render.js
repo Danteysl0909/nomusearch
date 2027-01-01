@@ -137,7 +137,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
     ? [[fui.base, fui.nav[0]], [`${fui.base}/unpaid-wages`, fui.nav[1]], [`${fui.base}/dismissal`, fui.nav[2]], [`${fui.base}/file-a-complaint`, fui.nav[3]], ['/', '노무서치(한국)'], ['/jp', '労務サーチ（日本）']]
     : section === 'jp'
     ? [['/jp', '日本の労働判例'], ['/jp/cases', '重要判例一覧'], ['/jp/compare', '日韓比較'], ['/jp/korea', '韓国の労働法'], ['/', '노무서치(한국)']]
-    : [['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/core-qa', '주요 질의회시'], ['/calculators', '노무 계산기'], ['/rates', '최저임금·요율'], ['/insights', '노무 인사이트'], ['/jp', '노무서치(일본)'], ['/feedback', '개선 요청']])
+    : [['/', '유사사례 검색'], ['/cases', '핵심판례'], ['/today', '오늘의 판례'], ['/core-qa', '주요 질의회시'], ['/calculators', '노무 계산기'], ['/rates', '최저임금·요율'], ['/insights', '노무 인사이트'], ['/jp', '노무서치(일본)'], ['/feedback', '개선 요청']])
     .map(([href, label]) => `<a href="${href}"${path === href || (href === '/insights' && path.startsWith('/insight/')) || (href === '/jp/cases' && path.startsWith('/jp/case/')) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
 </header>
 <main>${body}</main>
@@ -145,7 +145,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 ${fui ? `
   <nav class="footer-topics" aria-label="${fui.footerTitle}">
     <p class="footer-topics-title">${fui.footerTitle}</p>
-    <p>${[[fui.base, fui.footer[0]], [`${fui.base}/unpaid-wages`, fui.footer[1]], [`${fui.base}/dismissal`, fui.footer[2]], [`${fui.base}/annual-leave`, fui.footer[3]], [`${fui.base}/working-hours-overtime`, fui.footer[4]], [`${fui.base}/severance-pay`, fui.footer[5]], [`${fui.base}/workplace-harassment`, fui.footer[6]], [`${fui.base}/file-a-complaint`, fui.footer[7]], [`${fui.base}/changing-workplace`, fui.footer[8]], ['/', '노무서치(한국)'], ['/jp', '労務サーチ（日本）']]
+    <p>${[[fui.base, fui.footer[0]], [`${fui.base}/unpaid-wages`, fui.footer[1]], [`${fui.base}/dismissal`, fui.footer[2]], [`${fui.base}/annual-leave`, fui.footer[3]], [`${fui.base}/working-hours-overtime`, fui.footer[4]], [`${fui.base}/severance-pay`, fui.footer[5]], [`${fui.base}/workplace-harassment`, fui.footer[6]], [`${fui.base}/file-a-complaint`, fui.footer[7]], [`${fui.base}/changing-workplace`, fui.footer[8]], [`${fui.base}/calculator`, { en: 'Calculator', vi: 'Máy tính', zh: '计算器', th: 'เครื่องคำนวณ', id: 'Kalkulator', uz: 'Kalkulyator', ne: 'क्याल्कुलेटर', km: 'ម៉ាស៊ីនគណនា' }[section] || 'Calculator'], ['/', '노무서치(한국)'], ['/jp', '労務サーチ（日本）']]
       .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
   </nav>
   <p class="disclaimer">${fui.disclaimer}</p>
@@ -165,7 +165,7 @@ ${fui ? `
   </nav>
   <nav class="footer-topics" aria-label="노무 도구">
     <p class="footer-topics-title">노무 도구</p>
-    <p>${[['/calculators', '통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기'], ['/rates', '2027년 최저임금·4대보험 요율'], ['/checklist', '근로계약서 체크리스트'], ['/insights', '노무 인사이트 칼럼'], ['/jp', '노무서치(일본)'], ['/compare', '한일 노동법 비교'], ['/salary', '한일 연봉 실수령액 비교'], ['/foreign-workers', 'Korea Labor Law for Foreign Workers'], ['/foreign-workers/vi', 'Luật lao động Hàn Quốc (Tiếng Việt)'], ['/foreign-workers/zh', '韩国劳动法指南（中文）'], ['/foreign-workers/th', 'กฎหมายแรงงานเกาหลี (ไทย)'], ['/foreign-workers/id', 'Hukum Ketenagakerjaan Korea (Indonesia)'], ['/foreign-workers/uz', 'Koreya mehnat huquqi (O\'zbek)'], ['/foreign-workers/ne', 'कोरिया श्रम कानून (नेपाली)'], ['/foreign-workers/km', 'ច្បាប់ការងារកូរ៉េ (ខ្មែរ)']]
+    <p>${[['/today', '오늘의 판례'], ['/calculators', '통상임금·평균임금·퇴직금·연차수당·연차 발생일·4대보험·실업급여·주휴수당 계산기'], ['/rates', '2027년 최저임금·4대보험 요율'], ['/checklist', '근로계약서 체크리스트'], ['/insights', '노무 인사이트 칼럼'], ['/jp', '노무서치(일본)'], ['/compare', '한일 노동법 비교'], ['/salary', '한일 연봉 실수령액 비교'], ['/foreign-workers', 'Korea Labor Law for Foreign Workers'], ['/foreign-workers/vi', 'Luật lao động Hàn Quốc (Tiếng Việt)'], ['/foreign-workers/zh', '韩国劳动法指南（中文）'], ['/foreign-workers/th', 'กฎหมายแรงงานเกาหลี (ไทย)'], ['/foreign-workers/id', 'Hukum Ketenagakerjaan Korea (Indonesia)'], ['/foreign-workers/uz', 'Koreya mehnat huquqi (O\'zbek)'], ['/foreign-workers/ne', 'कोरिया श्रम कानून (नेपाली)'], ['/foreign-workers/km', 'ច្បាប់ការងារកូរ៉េ (ខ្មែរ)']]
       .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="filter-sep" aria-hidden="true">|</span>')}</p>
   </nav>
   <p class="disclaimer">본 서비스는 판례·질의회시 등 공개 자료를 검색해 제공하는 <strong>정보 도구</strong>이며, 법률 자문이 아닙니다.
@@ -211,6 +211,11 @@ export function homePage(examples, counts) {
   <p id="status" role="status"></p>
 </section>
 <section id="results" aria-live="polite"></section>
+<section class="panel topic-panel">
+  <h2>오늘의 판례</h2>
+  <p>핵심 노동법 판례 중 하루 한 건을 사실관계·판단 요지·체크포인트로 정리해 매일 보여줍니다.</p>
+  <div class="topic-links"><a class="chip" href="/today">오늘의 판례 보기</a><a class="chip" href="/cases">핵심판례 전체</a><a class="chip" href="/calculators">노무 계산기</a></div>
+</section>
 <section class="panel topic-panel">
   <h2>일본 노동법도 함께</h2>
   <p>일본 핵심 노동판례와 한일 노동법 비교(해고·연차·최저임금·퇴직금·근로시간)를 일본어 페이지로 제공합니다.</p>

@@ -25,15 +25,17 @@ export function jpHomePage() {
     <li><a href="/jp/korea">韓国の労働法ガイド</a> <span>韓国で働く・韓国法人を運営する方へ</span></li>
     <li><a href="/">労務サーチ（韓国）</a> <span>韓国の判例・行政解釈検索</span></li>
   </ul>
+  <h2>キーワードで探す</h2>
+  <div class="topic-links"><a class="chip" href="/jp/cases">解雇 判例</a><a class="chip" href="/jp/cases">就業規則 不利益変更 判例</a><a class="chip" href="/jp/cases">配転・転勤 判例</a><a class="chip" href="/jp/cases">労働時間・割増賃金 判例</a><a class="chip" href="/jp/cases">同一労働同一賃金 判例</a><a class="chip" href="/jp/cases">雇止め 判例</a><a class="chip" href="/jp/compare">日韓労働法比較</a><a class="chip" href="/jp/korea">韓国の労働法</a><a class="chip" href="/salary">韓国・日本 年収手取り比較</a></div>
   <h2>最近の重要判例</h2>
   <ul class="index-list">${JP_CASES.slice(0, 5).map(c =>
     `<li>${kindBadge('判例')} <a href="/jp/case/${esc(c.slug)}">${esc(c.nameJa)} — ${esc(c.titleJa)}</a> <span>${esc(c.date)}</span></li>`).join('')}</ul>
   <p class="check">本ページは公開判例を整理した情報提供であり、法律相談ではありません。具体的な事案は弁護士・社会保険労務士等にご相談ください。判例原文は裁判所の裁判例検索で事件名から確認できます。</p>
   </section>`;
   return ja({
-    title: `日本の労働判例・日韓労働法比較 | 労務サーチ（日本）`,
+    title: `日本の労働判例検索・解雇・就業規則・同一労働同一賃金｜日韓労働法比較 | 労務サーチ（日本）`,
     description: '日本の重要労働判例を事案・判旨・実務チェックポイントで整理。解雇、就業規則、配転、労働時間、同一労働同一賃金、日韓労働法比較、韓国の労働法ガイド。',
-    keywords: '労働判例, 解雇, 就業規則 不利益変更, 同一労働同一賃金, 日韓 労働法 比較, 韓国 労働法',
+    keywords: '労働判例 検索, 解雇 判例, 就業規則 不利益変更 判例, 配転 判例, 労働時間 判例, 同一労働同一賃金 判例, 雇止め 判例, 日韓 労働法 比較, 韓国 労働法, 労務サーチ',
     path: '/jp', body, hreflang: [{ lang: 'ko', path: '/' }, { lang: 'ja', path: '/jp' }],
     jsonLd: { '@context': 'https://schema.org', '@type': 'WebSite', name: `労務サーチ（日本）`, url: `${SITE.domain}/jp`, inLanguage: 'ja-JP', description: '日本の労働判例と日韓労働法比較' },
   });
@@ -46,13 +48,14 @@ export function jpCasesPage() {
   <p>各判例で事案の概要、判旨、実務チェックポイントを確認できます。原文は裁判所公式サイトでご確認ください。</p>`)}
   <section class="panel detail">
   ${jpCrumb}
+  <p><a href="/jp/compare">日韓労働法比較</a> · <a href="/jp/korea">韓国の労働法ガイド</a> · <a href="/jp">労務サーチ（日本）トップ</a></p>
   ${fields.map(f => `<h2>${esc(f)}</h2><ul class="index-list">${JP_CASES.filter(c => c.fieldJa === f).map(c =>
     `<li>${kindBadge('判例')} <a href="/jp/case/${esc(c.slug)}">${esc(c.nameJa)} — ${esc(c.titleJa)}</a> <span>${esc(c.courtJa)} ${esc(c.date)}</span></li>`).join('')}</ul>`).join('')}
   </section>`;
   return ja({
-    title: `日本の重要労働判例一覧 | 労務サーチ（日本）`,
+    title: `日本の重要労働判例一覧 — 解雇・就業規則・配転・労働時間・同一労働同一賃金 | 労務サーチ（日本）`,
     description: '日本食塩製造事件、高知放送事件、電通事件、ハマキョウレックス事件など、日本の重要労働判例を分野別に整理した一覧。',
-    keywords: '労働判例 一覧, 日本食塩製造事件, 電通事件, ハマキョウレックス事件, 解雇 判例',
+    keywords: '労働判例 一覧, 重要労働判例, 日本食塩製造事件, 高知放送事件, 電通事件, ハマキョウレックス事件, 解雇 判例, 就業規則 判例, 配転 判例',
     path: '/jp/cases', body,
     jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '日本の重要労働判例', url: `${SITE.domain}/jp/cases`, inLanguage: 'ja-JP' },
   });
@@ -71,7 +74,7 @@ export function jpCasePage(c) {
   <p>原文確認: <a href="${JP_COURT_SEARCH}" rel="noopener" target="_blank">裁判所 裁判例検索（公式）で「${esc(c.nameJa)}」を検索</a></p>
   ${others.length ? `<h2>同じ分野の判例</h2><ul class="index-list">${others.map(o =>
     `<li><a href="/jp/case/${esc(o.slug)}">${esc(o.nameJa)} — ${esc(o.titleJa)}</a> <span>${esc(o.date)}</span></li>`).join('')}</ul>` : ''}
-  <p><a href="/jp/cases">← 日本の重要労働判例一覧へ</a> · <a href="/jp/compare">日韓労働法比較</a></p>
+  <p><a href="/jp/cases">← 日本の重要労働判例一覧へ</a> · <a href="/jp/compare">日韓労働法比較</a> · <a href="/jp/korea">韓国の労働法ガイド</a> · <a href="/jp">労務サーチ（日本）</a></p>
   </section>`;
   return ja({
     title: `${c.nameJa} — ${c.titleJa} | 労務サーチ（日本）`,
@@ -113,7 +116,7 @@ export function comparePage(lang = 'ko') {
   <ul class="index-list">${COMPARE_SOURCES.map(([href, ko, jaLabel]) =>
     `<li><a href="${esc(href)}" ${href.startsWith('http') ? 'rel="noopener" target="_blank"' : ''}>${esc(isJa ? jaLabel : ko)}</a></li>`).join('')}</ul>
   <p class="check">${isJa ? '基準日：2026年12月29日。最低賃金など毎年変わる数値は、公式発表で最新額をご確認ください。本ページは情報提供であり法律相談ではありません。' : '기준일: 2026년 12월 29일. 최저임금 등 매년 바뀌는 수치는 공식 발표로 최신 금액을 확인하세요. 이 페이지는 정보 제공이며 법률 자문이 아닙니다.'}</p>
-  <p>${isJa ? '<a href="/jp/cases">日本の重要労働判例</a> · <a href="/jp/korea">韓国の労働法ガイド</a>' : '<a href="/jp">노무서치(일본)</a> · <a href="/cases">한국 핵심판례</a>'}</p>
+  <p>${isJa ? '<a href="/jp/cases">日本の重要労働判例</a> · <a href="/jp/korea">韓国の労働法ガイド</a> · <a href="/salary">韓国・日本 年収手取り比較</a> · <a href="/jp">労務サーチ（日本）</a>' : '<a href="/jp">노무서치(일본)</a> · <a href="/cases">한국 핵심판례</a>'}</p>
   </section>`;
   const opts = {
     title: isJa ? '日韓労働法比較 — 解雇・年休・最低賃金・退職金・労働時間 | 労務サーチ' : `한일 노동법 비교 — 해고·연차·최저임금·퇴직금·근로시간 | ${SITE.name}`,
@@ -147,6 +150,8 @@ export function jpKoreaPage() {
     <li><a href="/cases">韓国の核心判例（韓国語）</a> <span>通常賃金、解雇、年次手当などの重要判決</span></li>
     <li><a href="/">韓国の判例・行政解釈検索（韓国語）</a> <span>事案を入力すると類似判例・行政解釈を検索</span></li>
     <li><a href="/calculators">韓国の退職金・年次手当計算機（韓国語）</a> <span>通常賃金・平均賃金・退職金などを計算</span></li>
+    <li><a href="/salary">韓国・日本 年収手取り比較</a> <span>年収から社会保険・税金を引いた月手取りを比較</span></li>
+    <li><a href="/today">今日の判例（韓国語）</a> <span>韓国の核心労働判例を毎日1件</span></li>
     <li><a href="https://www.law.go.kr/법령/근로기준법" rel="noopener" target="_blank">勤労基準法原文（法制処・公式）</a></li>
   </ul>
   <p class="check">本ガイドは一般的な情報提供であり、韓国の法律相談ではありません。具体的な事案は韓国の公認労務士・弁護士にご相談ください。</p>

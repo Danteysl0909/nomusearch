@@ -17,12 +17,14 @@ export function calculatorsPage() {
     ['annual-leave', '연차수당', '미사용 연차 일수만큼 계산'],
     ['unemployment', '실업급여', '구직급여 1일 금액과 총액 추정'],
     ['weekly-holiday', '주휴수당', '시급과 주 소정근로시간으로 계산'],
+    ['annual-leave-days', '연차 발생일', '입사일로 연차 발생일과 일수 계산'],
+    ['insurance', '4대보험', '2027년 요율로 근로자·사업주 부담 계산'],
   ];
-  const body = `${pageHead('노무 계산기 — 통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당',
+  const body = `${pageHead('노무 계산기 — 통상임금·평균임금·퇴직금·연차수당·연차 발생일·4대보험·실업급여·주휴수당',
     `<p class="page-lead">근로자도, 사용자도 — 자주 헷갈리는 금액을 바로 계산해 보세요.</p>
-  <p>아래 목록에서 계산기를 고르면 해당 계산기만 표시됩니다. 통상임금·평균임금부터 퇴직금, 연차미사용수당, 실업급여(구직급여), 주휴수당까지 표준 산식으로 계산하고 계산 과정을 함께 보여줍니다. 입력값은 브라우저 안에서만 계산되며 저장되지 않습니다. 연봉에서 4대보험·세금을 뺀 실수령액은 <a href="/salary">한일 연봉 실수령액 비교 계산기</a>에서 확인하세요.</p>`)}
+  <p>아래 목록에서 계산기를 고르면 해당 계산기만 표시됩니다. 통상임금·평균임금부터 퇴직금, 연차미사용수당, 연차 발생일·발생일수, 4대보험료, 실업급여(구직급여), 주휴수당까지 표준 산식으로 계산하고 계산 과정을 함께 보여줍니다. 입력값은 브라우저 안에서만 계산되며 저장되지 않습니다. 연봉에서 4대보험·세금을 뺀 실수령액은 <a href="/salary">한일 연봉 실수령액 비교 계산기</a>에서 확인하세요.</p>`)}
   <section class="panel detail">
-  ${shareBar('/calculators', `노무 계산기 | ${SITE.name}`, '통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기 — 노무서치')}
+  ${shareBar('/calculators', `노무 계산기 | ${SITE.name}`, '통상임금·평균임금·퇴직금·연차수당·연차 발생일·4대보험·실업급여·주휴수당 계산기 — 노무서치')}
   <nav class="calc-menu" aria-label="계산기 목록">${menu.map(([id, label, desc]) =>
     `<a class="calc-menu-item" href="#${id}" data-calc-tab="${id}"><strong>${label} 계산기</strong><span>${desc}</span></a>`).join('')}</nav>
 
@@ -123,13 +125,42 @@ export function calculatorsPage() {
   <p><a href="/topic/weekly-holiday-pay">주휴수당 판례·질의회시 보기 →</a> · <a href="/topic/minimum-wage">최저임금 판례·질의회시 보기 →</a></p>
   </section>
 
+
+  <section class="calc-panel" id="annual-leave-days" data-calc-panel aria-labelledby="annual-leave-days-title">
+  <h2 id="annual-leave-days-title">연차 발생일·발생일수 계산기</h2>
+  <p>연차유급휴가는 입사일 기준으로 발생합니다(근로기준법 제60조). 1년 미만은 1개월 개근할 때마다 1일(최대 11일), 1년 이상은 전년 출근율 80% 이상일 때 15일이 발생하고, 3년 이상부터 2년마다 1일씩 가산되어 최대 25일입니다. 발생일로부터 1년 안에 사용하지 않으면 소멸하는 것이 원칙입니다(미사용수당 정산은 사용촉진 절차 등에 따라 달라집니다). 회계연도(1월 1일) 기준으로 운영하는 사업장은 비례 부여 방식이 다를 수 있습니다.</p>
+  <div class="calc-grid">
+    ${field('ald-start', '입사일', 'type="date"')}
+    ${field('ald-base', '기준일', 'type="date"', '비우면 오늘')}
+    <label class="calc-field"><span>전년 출근율 80% 이상인가요</span>
+      <select id="ald-attend"><option value="yes">예 (80% 이상)</option><option value="no">아니오 (80% 미만)</option></select></label>
+  </div>
+  ${calcButton('annualDays')}
+  <div class="calc-result" id="ald-result" aria-live="polite"></div>
+  <p><a href="/calculators#annual-leave">미사용 연차수당 계산하기 →</a> · <a href="/topic/annual-leave-pay">연차수당 판례·질의회시 보기 →</a></p>
+  </section>
+
+  <section class="calc-panel" id="insurance" data-calc-panel aria-labelledby="insurance-title">
+  <h2 id="insurance-title">4대보험 계산기 (2027년 요율)</h2>
+  <p>월 보수월액을 입력하면 국민연금·건강보험·장기요양보험·고용보험·산재보험의 근로자 부담분과 사업주 부담분을 나눠 계산합니다. 2027년 요율 기준: 국민연금 10.0%(근로자·사업주 각 5.0%), 건강보험 7.19%(각 3.595%), 장기요양보험 건강보험료의 13.90%, 고용보험 실업급여 1.8%(각 0.9%). 고용안정·직업능력개발과 산재보험은 사업주만 부담하며 사업 규모·업종에 따라 다릅니다. 국민연금·건강보험은 기준소득월액 상·하한이 적용될 수 있어 실제 고지액과 다를 수 있습니다.</p>
+  <div class="calc-grid">
+    ${field('ins-wage', '월 보수월액 (원)', 'type="number" min="0" inputmode="numeric" placeholder="예: 3000000"', '비과세 제외 과세 보수')}
+    <label class="calc-field"><span>고용안정·직업능력개발 요율 (사업주)</span>
+      <select id="ins-employ-extra"><option value="0.25">0.25% (150인 미만)</option><option value="0.45">0.45% (150인 이상 우선지원대상)</option><option value="0.65">0.65% (150~1,000인 미만)</option><option value="0.85">0.85% (1,000인 이상·국가 등)</option></select></label>
+    ${field('ins-accident', '산재보험 요율 (%)', 'type="number" min="0" step="0.01" inputmode="decimal" value="1.47"', '2026년 전 업종 평균 1.47%, 업종별 상이')}
+  </div>
+  ${calcButton('insurance')}
+  <div class="calc-result" id="ins-result" aria-live="polite"></div>
+  <p><a href="/rates">2027년 최저임금·4대보험 요율표 보기 →</a> · <a href="/salary">연봉 실수령액 계산하기 →</a></p>
+  </section>
+
   ${DISCLAIMER}
   </section>
-  <script src="/calculators.js?v=20261229-calc-button" defer></script>`;
+  <script src="/calculators.js?v=20270101-calc8" defer></script>`;
   return layout({
-    title: `통상임금·평균임금·퇴직금·연차수당·실업급여·주휴수당 계산기 | ${SITE.name}`,
-    description: '통상임금 계산기, 평균임금 계산기, 퇴직금 계산기, 연차미사용수당 계산기, 실업급여(구직급여) 계산기, 주휴수당 계산기. 월급 구성항목과 최근 3개월 임금을 입력하면 시간급 통상임금과 1일 평균임금부터 계산 과정과 함께 예상 금액을 보여줍니다.',
-    keywords: '통상임금 계산기, 평균임금 계산기, 퇴직금 계산기, 연차수당 계산기, 연차미사용수당, 실업급여 계산기, 구직급여, 주휴수당 계산기, 통상시급, 1일 평균임금',
+    title: `통상임금·평균임금·퇴직금·연차수당·연차 발생일·4대보험·실업급여·주휴수당 계산기 | ${SITE.name}`,
+    description: '통상임금 계산기, 평균임금 계산기, 퇴직금 계산기, 연차미사용수당 계산기, 연차 발생일·발생일수 계산기, 4대보험 계산기(2027년 요율), 실업급여(구직급여) 계산기, 주휴수당 계산기. 월급 구성항목과 최근 3개월 임금을 입력하면 시간급 통상임금과 1일 평균임금부터 계산 과정과 함께 예상 금액을 보여줍니다.',
+    keywords: '통상임금 계산기, 평균임금 계산기, 퇴직금 계산기, 연차수당 계산기, 연차미사용수당, 연차 발생일 계산기, 연차 발생일수, 4대보험 계산기, 국민연금 계산, 건강보험료 계산, 실업급여 계산기, 구직급여, 주휴수당 계산기, 통상시급, 1일 평균임금',
     path: '/calculators', body,
     jsonLd: {
       '@context': 'https://schema.org', '@type': 'WebApplication', name: '노무 계산기',
@@ -175,6 +206,7 @@ export function ratesPage() {
       ${rateRow('산재보험', '업종별 상이', '없음', '전액', '2026년 전 업종 평균 1.47%. 사업주만 부담')}
     </tbody>
   </table></div>
+  <p><a href="/calculators#insurance">월 보수로 4대보험료 계산하기 →</a></p>
   <p>국민연금은 2026년 9.5%에서 매년 0.5%p씩 올라 2033년 13%가 되는 단계적 인상이 법으로 정해져 있어, 2027년 10.0%가 확정되어 있습니다. 건강보험료율 7.19%는 2027년 동결, 장기요양보험료율은 0.9994%로 인상되었습니다. 고용·산재보험 요율은 매년 말 고시되므로, 2027년 고시가 확인되는 대로 이 페이지에 자동 반영합니다.</p>
 
   <h2>실업급여 상·하한액 참고</h2>

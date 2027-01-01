@@ -9,6 +9,12 @@ import { ID } from './foreign-id.js';
 import { UZ } from './foreign-uz.js';
 import { NE } from './foreign-ne.js';
 import { KM } from './foreign-km.js';
+const FOREIGN_CALC_LABEL = {
+  en: 'Severance & unpaid wages calculator', vi: 'Máy tính trợ cấp thôi việc & lương chưa trả',
+  zh: '退职金与未付工资计算器', th: 'เครื่องคำนวณเงินชดเชยและค่าจ้างค้างจ่าย',
+  id: 'Kalkulator pesangon & upah belum dibayar', uz: "Nafaqa va to'lanmagan ish haqi kalkulyatori",
+  ne: 'अवकाश भत्ता र नपाएको ज्याला क्याल्कुलेटर', km: 'ម៉ាស៊ីនគណនាប្រាក់សំណង និងប្រាក់ឈ្នួលមិនទាន់បាន',
+};
 
 const SRC = {
   moelEn: 'https://www.moel.go.kr/english/main.do',
@@ -188,7 +194,7 @@ export function foreignHubPage(lang = 'en') {
   ${langSwitcher(lang)}
   ${shareBar(f.base, f.hubTitle, f.hubLead, lang)}
   <h2>${esc(f.topicsLabel)}</h2>
-  <ul class="index-list">${f.topics.map(t =>
+  <ul class="index-list"><li><a href="${f.base}/calculator">${esc(FOREIGN_CALC_LABEL[lang])}</a> <span>퇴직금 · 미지급 임금</span></li>${f.topics.map(t =>
     `<li><a href="${f.base}/${t.slug}">${esc(t.title)}</a> <span>${esc(t.lead)}</span></li>`).join('')}</ul>
   <h2>${esc(f.needHelpTitle)}</h2>
   <p class="check">${esc(f.needHelp)}</p>
@@ -226,7 +232,7 @@ export function foreignTopicPage(slug, lang = 'en') {
   <p class="check">${esc(f.needHelpNow)} <a href="${SRC.laborPortal}" rel="noopener" target="_blank">labor.moel.go.kr</a></p>
   ${sourcesBlock(f)}
   <h2>${esc(f.otherTopics)}</h2>
-  <div class="topic-links">${others.map(o =>
+  <div class="topic-links"><a class="chip" href="${f.base}/calculator">${esc(FOREIGN_CALC_LABEL[lang])}</a>${others.map(o =>
     `<a class="chip" href="${f.base}/${o.slug}">${esc(o.title.split(':')[0].split('：')[0])}</a>`).join('')}</div>
   <p class="disclaimer">${esc(f.disclaimer)}</p>
   </section>`;

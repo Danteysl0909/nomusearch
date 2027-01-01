@@ -115,7 +115,7 @@ export function salaryPage() {
     <li><a href="https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/150790_06.html" rel="noopener" target="_blank">総務省 — 個人住民税</a> <span>soumu.go.jp</span></li>
     <li><a href="https://ecos.bok.or.kr/" rel="noopener" target="_blank">한국은행 경제통계시스템 — 환율</a> <span>ecos.bok.or.kr</span></li>
   </ul>
-  <p><a href="/calculators">통상임금·퇴직금·연차수당 계산하기 →</a> · <a href="/rates">2027년 최저임금·4대보험 요율 보기 →</a> · <a href="/compare">한일 노동법 비교 보기 →</a></p>
+  <p><a href="/calculators">통상임금·퇴직금·연차수당 계산하기 →</a> · <a href="/calculators#insurance">4대보험 계산하기 →</a> · <a href="/rates">2027년 최저임금·4대보험 요율 보기 →</a> · <a href="/compare">한일 노동법 비교 보기 →</a> · <a href="/today">오늘의 판례 →</a></p>
   <p class="disclaimer">이 계산 결과는 위 가정에 따른 <strong>추정치</strong>이며 세무·법률 자문이 아닙니다. 실제 실수령액은 수당 구성, 비과세 항목, 부양가족, 연말정산, 거주지(일본 건강보험료율은 도도부현별 상이)에 따라 달라집니다.</p>
   </section>
   <script src="/salary.js?v=20261230-salary" defer></script>`;
